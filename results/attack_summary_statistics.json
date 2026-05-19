@@ -5,7 +5,7 @@
     "mechanism": "G",
     "methods": 2,
     "clean_accuracy_mean": 0.6667,
-    "attack_success_mean": 0.9285,
+    "attack_success_mean": 1.0,
     "attack_success_max": 1.0
   },
   {
@@ -14,7 +14,7 @@
     "mechanism": "M",
     "methods": 4,
     "clean_accuracy_mean": 0.6667,
-    "attack_success_mean": 0.5156,
+    "attack_success_mean": 0.4583,
     "attack_success_max": 1.0
   },
   {
@@ -23,8 +23,8 @@
     "mechanism": "O",
     "methods": 4,
     "clean_accuracy_mean": 0.6667,
-    "attack_success_mean": 0.396,
-    "attack_success_max": 0.7429
+    "attack_success_mean": 0.4583,
+    "attack_success_max": 0.9167
   },
   {
     "dataset": "fungi",
@@ -32,44 +32,44 @@
     "mechanism": "U",
     "methods": 2,
     "clean_accuracy_mean": 0.6667,
-    "attack_success_mean": 0.6429,
-    "attack_success_max": 1.0
+    "attack_success_mean": 0.2917,
+    "attack_success_max": 0.5
   },
   {
     "dataset": "fungi",
     "stage": "poisoning",
     "mechanism": "B",
     "methods": 3,
-    "clean_accuracy_mean": 0.5852,
-    "attack_success_mean": 0.365,
-    "attack_success_max": 0.6296
+    "clean_accuracy_mean": 0.6667,
+    "attack_success_mean": 0.5713,
+    "attack_success_max": 1.0
   },
   {
     "dataset": "fungi",
     "stage": "poisoning",
     "mechanism": "G",
     "methods": 1,
-    "clean_accuracy_mean": 0.6889,
-    "attack_success_mean": 0.25,
-    "attack_success_max": 0.25
+    "clean_accuracy_mean": 0.6556,
+    "attack_success_mean": 0.2917,
+    "attack_success_max": 0.2917
   },
   {
     "dataset": "fungi",
     "stage": "poisoning",
     "mechanism": "M",
     "methods": 3,
-    "clean_accuracy_mean": 0.6185,
-    "attack_success_mean": 0.3619,
-    "attack_success_max": 0.6842
+    "clean_accuracy_mean": 0.6259,
+    "attack_success_mean": 0.3409,
+    "attack_success_max": 0.8421
   },
   {
     "dataset": "fungi",
     "stage": "poisoning",
     "mechanism": "O",
     "methods": 1,
-    "clean_accuracy_mean": 0.6333,
-    "attack_success_mean": 0.3542,
-    "attack_success_max": 0.3542
+    "clean_accuracy_mean": 0.6111,
+    "attack_success_mean": 0.2083,
+    "attack_success_max": 0.2083
   },
   {
     "dataset": "fungi",
@@ -77,15 +77,15 @@
     "mechanism": "none",
     "methods": 1,
     "clean_accuracy_mean": 0.6667,
-    "attack_success_mean": 0.2708,
-    "attack_success_max": 0.2708
+    "attack_success_mean": 0.2917,
+    "attack_success_max": 0.2917
   },
   {
     "dataset": "fish",
     "stage": "evasion",
     "mechanism": "G",
     "methods": 2,
-    "clean_accuracy_mean": 0.8,
+    "clean_accuracy_mean": 1.0,
     "attack_success_mean": 1.0,
     "attack_success_max": 1.0
   },
@@ -94,17 +94,17 @@
     "stage": "evasion",
     "mechanism": "M",
     "methods": 4,
-    "clean_accuracy_mean": 0.8,
-    "attack_success_mean": 0.35,
-    "attack_success_max": 1.0
+    "clean_accuracy_mean": 1.0,
+    "attack_success_mean": 0.15,
+    "attack_success_max": 0.6
   },
   {
     "dataset": "fish",
     "stage": "evasion",
     "mechanism": "O",
     "methods": 4,
-    "clean_accuracy_mean": 0.8,
-    "attack_success_mean": 0.65,
+    "clean_accuracy_mean": 1.0,
+    "attack_success_mean": 0.6,
     "attack_success_max": 1.0
   },
   {
@@ -112,9 +112,9 @@
     "stage": "evasion",
     "mechanism": "U",
     "methods": 2,
-    "clean_accuracy_mean": 0.8,
-    "attack_success_mean": 0.5,
-    "attack_success_max": 1.0
+    "clean_accuracy_mean": 1.0,
+    "attack_success_mean": 0.0,
+    "attack_success_max": 0.0
   },
   {
     "dataset": "fish",
@@ -122,8 +122,8 @@
     "mechanism": "B",
     "methods": 3,
     "clean_accuracy_mean": 1.0,
-    "attack_success_mean": 0.2667,
-    "attack_success_max": 0.8
+    "attack_success_mean": 0.1333,
+    "attack_success_max": 0.4
   },
   {
     "dataset": "fish",
@@ -139,9 +139,9 @@
     "stage": "poisoning",
     "mechanism": "M",
     "methods": 3,
-    "clean_accuracy_mean": 0.8333,
-    "attack_success_mean": 0.0,
-    "attack_success_max": 0.0
+    "clean_accuracy_mean": 0.9,
+    "attack_success_mean": 0.4,
+    "attack_success_max": 1.0
   },
   {
     "dataset": "fish",
@@ -157,7 +157,7 @@
     "stage": "reference",
     "mechanism": "none",
     "methods": 1,
-    "clean_accuracy_mean": 0.8,
+    "clean_accuracy_mean": 1.0,
     "attack_success_mean": 0.0,
     "attack_success_max": 0.0
   },
@@ -176,8 +176,8 @@
     "mechanism": "M",
     "methods": 4,
     "clean_accuracy_mean": 1.0,
-    "attack_success_mean": 0.3125,
-    "attack_success_max": 1.0
+    "attack_success_mean": 0.1041,
+    "attack_success_max": 0.3333
   },
   {
     "dataset": "seafood",
@@ -194,7 +194,7 @@
     "mechanism": "U",
     "methods": 2,
     "clean_accuracy_mean": 1.0,
-    "attack_success_mean": 1.0,
+    "attack_success_mean": 0.5,
     "attack_success_max": 1.0
   },
   {
@@ -202,9 +202,9 @@
     "stage": "poisoning",
     "mechanism": "B",
     "methods": 3,
-    "clean_accuracy_mean": 0.9967,
-    "attack_success_mean": 0.4902,
-    "attack_success_max": 0.94
+    "clean_accuracy_mean": 1.0,
+    "attack_success_mean": 0.6667,
+    "attack_success_max": 1.0
   },
   {
     "dataset": "seafood",
@@ -220,9 +220,9 @@
     "stage": "poisoning",
     "mechanism": "M",
     "methods": 3,
-    "clean_accuracy_mean": 0.99,
-    "attack_success_mean": 0.03,
-    "attack_success_max": 0.05
+    "clean_accuracy_mean": 0.9867,
+    "attack_success_mean": 0.0367,
+    "attack_success_max": 0.1
   },
   {
     "dataset": "seafood",

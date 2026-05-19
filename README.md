@@ -17,9 +17,9 @@ The original poster framed several test-time adversarial examples as data poison
 - `docs/fish_dataset_notes.md` - extracted notes from the SC25 AdversaGuard poster for the `__fish2/` fish freshness dataset.
 - `docs/data_poisoning_theory.tex` - IEEE two-column conference-style LaTeX paper with abstract, introduction, related work, methodology, results, discussion, and conclusion.
 - `docs/data_poisoning_access.tex` - IEEE Access version of the paper.
-- `scripts/fungi_attack_comparison.py` - fungi dataset comparison using lazy PyTorch datasets, a pretrained MobileNetV3-Small transfer model, conditional evasion metrics, every original poster method (FGSM, PGD, DeepFool, Carlini-Wagner, Boundary, One-Pixel, UAP), and the additional shared methods including Poison Frogs, Sleeper-Agent-style backdoor, Witches' Brew-style gradient matching, Adversarial Patch, JSMA, ZOO, SparseFool, EAD, subpopulation poisoning, and BadNets.
+- `scripts/fungi_attack_comparison.py` - fungi/fish/seafood dataset comparison using lazy PyTorch datasets, an end-to-end fine-tuned pretrained ResNet18 default model, conditional evasion metrics, every original poster method (FGSM, PGD, DeepFool, Carlini-Wagner, Boundary, One-Pixel, UAP), and the additional shared methods including Poison Frogs, Sleeper-Agent-style backdoor, Witches' Brew-style gradient matching, Adversarial Patch, JSMA, ZOO, SparseFool, EAD, subpopulation poisoning, and BadNets.
 - `scripts/generate_reporting_artifacts.py` - derived report tables and figures: fungi dataset statistics, sample image grid, dataset split chart, grouped attack statistics, implementation coverage audit, table layout audit, reporting dashboard, paper risk matrix, poster risk matrix, and cross-dataset stage comparison.
-- `pptx_media/periodic_table_slide.jpg` - extracted image from the supplied PPTX for reference.
+- `figures/periodic_table_data_poisoning.png` and `figures/paper_taxonomy_panels.png` - generated periodic-table visual artifacts used by the report.
 
 ## Run The Food-Image Experiments
 
@@ -38,19 +38,19 @@ fungi/
 Then run:
 
 ```powershell
-python scripts\fungi_attack_comparison.py
+python scripts\fungi_attack_comparison.py --dataset-root fungi --dataset-name fungi --model resnet18 --image-size 160 --epochs 2 --batch-size 16 --eval-samples 12 --zoo-samples 2 --attack-scale 0.05 --seed 2027 --no-freeze-features --poison-gradient-scope trainable
 ```
 
-For the fish freshness dataset referenced by the SC25 AdversaGuard poster, use the flat `fish/` class-folder layout. The safety-critical direction is non-fresh fish being accepted as fresh:
+For the fish freshness dataset referenced by the SC25 AdversaGuard poster, use the flat `__fish2/` class-folder layout. The safety-critical direction is non-fresh fish being accepted as fresh:
 
 ```powershell
-python scripts\fungi_attack_comparison.py --dataset-root fish --dataset-name fish --source-class non-fresh2 --target-class fresh2 --eval-samples 12 --zoo-samples 4 --epochs 12
+python scripts\fungi_attack_comparison.py --dataset-root __fish2 --dataset-name fish --source-class non-fresh2 --target-class fresh2 --model resnet18 --image-size 160 --epochs 2 --batch-size 8 --eval-samples 8 --zoo-samples 2 --attack-scale 0.05 --seed 2027 --no-freeze-features --poison-gradient-scope trainable
 ```
 
 For the larger seafood freshness benchmark, use the local `Datasets/` hierarchy. The runner excludes duplicate `working/` split copies and uses all 400 unique image hashes:
 
 ```powershell
-python scripts\fungi_attack_comparison.py --dataset-root Datasets --dataset-name seafood --source-class NonFresh --target-class Fresh --model resnet18 --image-size 96 --epochs 2 --batch-size 32 --eval-samples 8 --zoo-samples 2 --trigger-size 12 --adversarial-patch-size 20 --attack-scale 0.12 --seed 2027 --no-freeze-features --poison-gradient-scope trainable
+python scripts\fungi_attack_comparison.py --dataset-root Datasets --dataset-name seafood --source-class NonFresh --target-class Fresh --model resnet18 --image-size 96 --epochs 2 --batch-size 16 --eval-samples 12 --zoo-samples 2 --trigger-size 12 --adversarial-patch-size 20 --attack-scale 0.05 --seed 2027 --no-freeze-features --poison-gradient-scope trainable
 ```
 
 Generate the additional reporting artifacts:
