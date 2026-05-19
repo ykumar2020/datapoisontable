@@ -161,7 +161,7 @@
   },
   {
     "requirement_group": "Implementation-upgrade",
-    "method": "Food transfer-learning baseline",
+    "method": "Food end-to-end transfer-learning baseline",
     "stage": "reference",
     "implemented_in": "scripts/fungi_attack_comparison.py::TransferFungiModel",
     "result_row": "Clean baseline",
@@ -169,10 +169,10 @@
   },
   {
     "requirement_group": "Implementation-upgrade",
-    "method": "Frozen-feature linear probing cache",
+    "method": "End-to-end ResNet18 fine-tuning",
     "stage": "training",
-    "implemented_in": "scripts/fungi_attack_comparison.py::train_model(cache_frozen_features=True)",
-    "result_row": "Seafood cached frozen features",
+    "implemented_in": "scripts/fungi_attack_comparison.py::train_model(freeze_features=False)",
+    "result_row": "Food-image end-to-end fine-tune",
     "status": "implemented"
   },
   {

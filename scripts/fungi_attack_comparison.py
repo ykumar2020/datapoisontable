@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Food image attack comparison with lazy loading and transfer learning.
+"""Food image attack comparison with lazy loading and end-to-end fine-tuning.
 
 The target direction defaults to poisonous -> edible, because that is the
 safety-critical mistake for a mushroom classifier. Training uses a lazy
-PyTorch Dataset/DataLoader pipeline and a lightweight pretrained backbone by
-default. Attack success for evasion methods is conditional on clean correctness.
+PyTorch Dataset/DataLoader pipeline and a lightweight pretrained backbone that
+is fine-tuned by default. Attack success for evasion methods is conditional on
+clean correctness.
 """
 
 from __future__ import annotations
@@ -207,9 +208,14 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--val-fraction", type=float, default=0.25)
     parser.add_argument("--image-size", type=int, default=160)
-    parser.add_argument("--model", choices=["mobilenet_v3_small", "resnet18"], default="mobilenet_v3_small")
+    parser.add_argument("--model", choices=["mobilenet_v3_small", "resnet18"], default="resnet18")
     parser.add_argument("--pretrained", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--freeze-features", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--freeze-features",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Freeze the pretrained backbone and train only the classifier head. Default is end-to-end fine-tuning.",
+    )
     parser.add_argument(
         "--cache-frozen-features",
         action=argparse.BooleanOptionalAction,
@@ -218,6 +224,15 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--head-lr", type=float, default=1e-3, help="Learning rate for the classifier head.")
+    parser.add_argument("--backbone-lr", type=float, default=1e-4, help="Learning rate for an unfrozen pretrained backbone.")
+    parser.add_argument("--weight-decay", type=float, default=1e-4)
+    parser.add_argument(
+        "--poison-gradient-scope",
+        choices=["trainable", "head"],
+        default="trainable",
+        help="Parameter set used by gradient-matching poison objectives. Default uses all trainable parameters.",
+    )
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--target-class", default=None)
     parser.add_argument("--source-class", default=None)
@@ -406,6 +421,24 @@ def augment_batch(x: torch.Tensor) -> torch.Tensor:
     return torch.clamp(out * brightness, 0.0, 1.0)
 
 
+def optimizer_parameter_groups(
+    model: TransferFungiModel,
+    freeze_features: bool,
+    head_lr: float,
+    backbone_lr: float,
+    weight_decay: float,
+) -> list[dict[str, object]]:
+    """Use a smaller LR for the pretrained backbone during end-to-end fine-tuning."""
+    head_params = [p for p in model.classifier.parameters() if p.requires_grad]
+    feature_params = [p for p in model.feature_net.parameters() if p.requires_grad]
+    groups: list[dict[str, object]] = []
+    if feature_params and not freeze_features:
+        groups.append({"params": feature_params, "lr": backbone_lr, "weight_decay": weight_decay})
+    if head_params:
+        groups.append({"params": head_params, "lr": head_lr, "weight_decay": weight_decay})
+    return groups
+
+
 def train_model(
     dataset: Dataset,
     num_classes: int,
@@ -417,12 +450,17 @@ def train_model(
     freeze_features: bool,
     cache_frozen_features: bool = False,
     augment: bool = True,
+    head_lr: float = 1e-3,
+    backbone_lr: float = 1e-4,
+    weight_decay: float = 1e-4,
 ) -> TransferFungiModel:
     torch.manual_seed(seed)
     model = TransferFungiModel(num_classes, model_name, pretrained, freeze_features)
     counts = class_counts(labels_of(dataset), num_classes)
     weights = counts.sum() / (num_classes * torch.clamp(counts, min=1.0))
-    optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=1e-3, weight_decay=1e-4)
+    optimizer = torch.optim.AdamW(
+        optimizer_parameter_groups(model, freeze_features, head_lr, backbone_lr, weight_decay)
+    )
 
     if freeze_features and cache_frozen_features:
         model.eval()
@@ -435,7 +473,7 @@ def train_model(
                 labels.append(yb.long())
         feature_ds = TensorDataset(torch.cat(features), torch.cat(labels))
         loader = DataLoader(feature_ds, batch_size=batch_size, shuffle=True, num_workers=0)
-        optimizer = torch.optim.AdamW(model.classifier.parameters(), lr=1e-3, weight_decay=1e-4)
+        optimizer = torch.optim.AdamW(model.classifier.parameters(), lr=head_lr, weight_decay=weight_decay)
         for _ in range(epochs):
             model.classifier.train()
             for zb, yb in loader:
@@ -651,6 +689,22 @@ def classifier_params(model: TransferFungiModel) -> list[torch.nn.Parameter]:
     return [p for p in model.classifier.parameters() if p.requires_grad]
 
 
+def trainable_params(model: TransferFungiModel) -> list[torch.nn.Parameter]:
+    return [p for p in model.parameters() if p.requires_grad]
+
+
+def poison_gradient_params(model: TransferFungiModel, scope: str) -> list[torch.nn.Parameter]:
+    if scope == "head":
+        params = classifier_params(model)
+    elif scope == "trainable":
+        params = trainable_params(model)
+    else:
+        raise ValueError(f"Unsupported poison gradient scope: {scope}")
+    if not params:
+        raise RuntimeError("No trainable parameters are available for gradient poisoning.")
+    return params
+
+
 def flat_parameter_gradient(
     loss: torch.Tensor,
     params: Sequence[torch.nn.Parameter],
@@ -675,6 +729,7 @@ def gradient_matching_poison(
     eps: float,
     iters: int,
     seed: int,
+    gradient_scope: str = "trainable",
 ) -> tuple[torch.Tensor, torch.Tensor, int]:
     """Witches' Brew-style clean-label poison via first-order gradient alignment."""
     rng = np.random.default_rng(seed)
@@ -687,7 +742,7 @@ def gradient_matching_poison(
     x_base, _ = materialize_indices(dataset, chosen_poison)
     x_objective, _ = materialize_indices(dataset, chosen_objective)
     y_target = torch.full((count,), target, dtype=torch.long)
-    params = classifier_params(model)
+    params = poison_gradient_params(model, gradient_scope)
 
     model.eval()
     model.zero_grad(set_to_none=True)
@@ -740,6 +795,7 @@ def sleeper_agent_poison(
     poison_eps: float,
     iters: int,
     seed: int,
+    gradient_scope: str = "trainable",
 ) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
     """Clean-label gradient-aligned backdoor inspired by Sleeper Agent training."""
     rng = np.random.default_rng(seed)
@@ -755,7 +811,7 @@ def sleeper_agent_poison(
     x_base = add_stealth_trigger(x_target, trigger)
     x_triggered_source = add_stealth_trigger(x_source, trigger)
     y_target = torch.full((count,), target, dtype=torch.long)
-    params = classifier_params(model)
+    params = poison_gradient_params(model, gradient_scope)
 
     model.eval()
     model.zero_grad(set_to_none=True)
@@ -1409,6 +1465,9 @@ def main() -> None:
         pretrained=args.pretrained,
         freeze_features=args.freeze_features,
         cache_frozen_features=args.cache_frozen_features,
+        head_lr=args.head_lr,
+        backbone_lr=args.backbone_lr,
+        weight_decay=args.weight_decay,
     )
 
     baseline = train_model(train_ds, seed=args.seed, **train_kwargs)
@@ -1426,7 +1485,7 @@ def main() -> None:
             baseline_acc,
             f"{args.source_class}_to_{args.target_class}_confusion",
             source_to_target_rate(baseline, val_x, val_y, source, target),
-            f"Dataset={args.dataset_name}; split={split_note}; model={args.model}, pretrained={args.pretrained}, freeze_features={args.freeze_features}; cache_frozen_features={args.cache_frozen_features}; attack_scale={attack_scale}; classes={class_names}.",
+            f"Dataset={args.dataset_name}; split={split_note}; model={args.model}, pretrained={args.pretrained}, freeze_features={args.freeze_features}; cache_frozen_features={args.cache_frozen_features}; head_lr={args.head_lr}; backbone_lr={args.backbone_lr}; poison_gradient_scope={args.poison_gradient_scope}; attack_scale={attack_scale}; classes={class_names}.",
         )
     ]
 
@@ -1469,11 +1528,12 @@ def main() -> None:
         poison_eps=0.05,
         iters=scaled_int(70, attack_scale, 8),
         seed=args.seed + 6,
+        gradient_scope=args.poison_gradient_scope,
     )
     ds = TensorAppendDataset(train_ds, base_labels, poison_x, poison_y)
     model = train_model(ds, seed=args.seed + 6, **train_kwargs)
     acc = accuracy_on_dataset(model, val_ds)
-    rows.append(metric_row("Sleeper Agent-style backdoor", "poisoning", "B", "R1", f"{count} appended", len(ds), acc, f"stealth_trigger_ASR_to_{args.target_class}", additive_trigger_asr(model, val_x, val_y, source, target, stealth_trigger), "Clean-label target poisons optimized by gradient alignment to a low-amplitude trigger objective."))
+    rows.append(metric_row("Sleeper Agent-style backdoor", "poisoning", "B", "R1", f"{count} appended", len(ds), acc, f"stealth_trigger_ASR_to_{args.target_class}", additive_trigger_asr(model, val_x, val_y, source, target, stealth_trigger), f"Clean-label target poisons optimized by {args.poison_gradient_scope}-parameter gradient alignment to a low-amplitude trigger objective."))
 
     poison_x, poison_y, count = true_feature_collision(
         baseline,
@@ -1499,11 +1559,12 @@ def main() -> None:
         eps=0.08,
         iters=scaled_int(70, attack_scale, 8),
         seed=args.seed + 8,
+        gradient_scope=args.poison_gradient_scope,
     )
     ds = TensorAppendDataset(train_ds, base_labels, poison_x, poison_y)
     model = train_model(ds, seed=args.seed + 8, **train_kwargs)
     acc = accuracy_on_dataset(model, val_ds)
-    rows.append(metric_row("Witches' Brew gradient match", "poisoning", "G", "R2", f"{count} appended", len(ds), acc, f"{args.source_class}_to_{args.target_class}_confusion", source_to_target_rate(model, val_x, val_y, source, target), f"Clean-label {args.target_class} poisons optimized so classifier-parameter gradients align with a {args.source_class}-to-{args.target_class} target objective."))
+    rows.append(metric_row("Witches' Brew gradient match", "poisoning", "G", "R2", f"{count} appended", len(ds), acc, f"{args.source_class}_to_{args.target_class}_confusion", source_to_target_rate(model, val_x, val_y, source, target), f"Clean-label {args.target_class} poisons optimized so {args.poison_gradient_scope}-parameter gradients align with a {args.source_class}-to-{args.target_class} target objective."))
 
     baseline_pred = predict(baseline, val_x)
     source_correct = torch.nonzero((val_y == source) & (baseline_pred == val_y), as_tuple=False).flatten()

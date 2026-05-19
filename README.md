@@ -50,7 +50,7 @@ python scripts\fungi_attack_comparison.py --dataset-root fish --dataset-name fis
 For the larger seafood freshness benchmark, use the local `Datasets/` hierarchy. The runner excludes duplicate `working/` split copies and uses all 400 unique image hashes:
 
 ```powershell
-python scripts\fungi_attack_comparison.py --dataset-root Datasets --dataset-name seafood --source-class NonFresh --target-class Fresh --image-size 96 --epochs 2 --batch-size 32 --eval-samples 8 --zoo-samples 2 --trigger-size 12 --adversarial-patch-size 20 --attack-scale 0.12 --seed 2027 --cache-frozen-features
+python scripts\fungi_attack_comparison.py --dataset-root Datasets --dataset-name seafood --source-class NonFresh --target-class Fresh --model resnet18 --image-size 96 --epochs 2 --batch-size 32 --eval-samples 8 --zoo-samples 2 --trigger-size 12 --adversarial-patch-size 20 --attack-scale 0.12 --seed 2027 --no-freeze-features --poison-gradient-scope trainable
 ```
 
 Generate the additional reporting artifacts:

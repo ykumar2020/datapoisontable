@@ -1,0 +1,1021 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usetikzlibrary{arrows.meta}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{environ}
+\usetikzlibrary{shapes.geometric, positioning}
+\graphicspath{{../figures/}{figures/}}
+\newcommand{\atk}[2]{\textbf{#1}~#2}
+\newcommand{\emptycell}{--}
+\definecolor{riskR1}{HTML}{000000}
+\definecolor{riskR2}{HTML}{D60000}
+\definecolor{riskR3}{HTML}{F47C2C}
+\definecolor{riskR4}{HTML}{A8D08D}
+\newcommand{\ptile}[4]{\fcolorbox{black!35}{#1}{\begin{minipage}[c][0.44in][c]{0.92in}\centering{\large\bfseries #2}\\[-1pt]{\scriptsize #3}\\[-2pt]{\tiny #4}\end{minipage}}}
+\newcommand{\ptiledark}[4]{\fcolorbox{black!35}{#1}{\begin{minipage}[c][0.44in][c]{0.92in}\centering\color{white}{\large\bfseries #2}\\[-1pt]\color{white}{\scriptsize #3}\\[-2pt]\color{white}{\tiny #4}\end{minipage}}}
+\newcommand{\ptilesmall}[4]{\fcolorbox{black!35}{#1}{\begin{minipage}[c][0.36in][c]{0.68in}\centering{\normalsize\bfseries #2}\\[-2pt]{\tiny #3}\\[-2pt]{\tiny #4}\end{minipage}}}
+\newcommand{\btile}{\fcolorbox{black!10}{white}{\begin{minipage}[c][0.44in][c]{0.92in}\end{minipage}}}
+
+\title{A Periodic Table of Data Poisoning}
+
+\author{
+\IEEEauthorblockN{Anonymous Aardvark}
+\IEEEauthorblockA{
+Department of Computer Engineering\\
+Anonymous Institution\\
+Email: anonymous@domain.com}
+}
+
+%\author{
+%\IEEEauthorblockN{Yulia Kumar}
+%\IEEEauthorblockA{\textit{Department of Comp. Science and Technology, Kean University} \\
+%\textit{Department of ECE, Rutgers University}\\
+%Union, NJ and Piscataway, NJ \\
+%ykumar@kean.edu}
+%\and
+%\IEEEauthorblockN{Armando Luna, J. Jenny Li}
+%\IEEEauthorblockA{\textit{Department of Comp. Science and Technology} \\
+%\textit{Kean University}\\
+%Union, NJ \\
+%{lunaarm,juli}@kean.edu}
+%\and
+%\IEEEauthorblockN{Dov Kruger}
+%\IEEEauthorblockA{\textit{Department of Electrical and Computer Engineering} \\
+%\textit{Rutgers University}\\
+%Piscataway, NJ \\
+%Dov.Kruger@rutgers.edu}
+%\and
+%\IEEEauthorblockN{Srotriyo %Sengupta}
+%\IEEEauthorblockA{\textit{Department of Electrical and Computer Engineering} \\
+%\textit{Princeton University}\\
+%Princeton, NJ 08540, USA}
+%}
+\begin{document}
+\maketitle
+\begin{abstract}
+Data poisoning attacks corrupt training, fine-tuning, retrieval, feedback, or model-supply-chain data so that deployed models behave incorrectly. This paper presents a compact periodic-table taxonomy for data poisoning as an AI-security problem. The table separates poisoning from inference-time evasion, groups attacks by mechanism family, and uses a rubric-based ordinal risk index to organize attacks by impact, stealth, scalability, and attacker cost-efficiency. The table is not intended as a calibrated probability model; instead, it is an auditable triage artifact for comparing attack assumptions, access paths, and observable artifacts. The framework is supported by food-image case studies on fungi, fish-eye freshness, and seafood freshness datasets. The experimental code uses end-to-end fine-tuning: a ResNet18 image model and its newly initialized classifier head are trained together for clean and poisoned retraining runs, and gradient-aligned poisoning objectives operate over all trainable parameters by default. The resulting study is a stage-aware poisoning evaluation and reporting framework for realistic food-image classifiers.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Data Poisoning, Adversarial Machine Learning, AI Security, Threat Taxonomy, Backdoor Attacks, Periodic Table.
+\end{IEEEkeywords}
+\section{Introduction}
+\label{sec:introduction}
+
+Machine learning (ML) systems increasingly depend on data that is scraped, labeled, filtered, retrieved, fine-tuned, or reused across organizations. These data pipelines create a cybersecurity attack surface: an adversary can manipulate training data, retrieval context, alignment feedback, federated updates, or model-supply-chain artifacts without changing the model code itself~\cite{mirlekar2026cyber}. This paper organizes that landscape into a compact risk-by-mechanism periodic table for AI security reporting.
+The central distinction is the attack stage. Data poisoning modifies data before or during training, fine-tuning, retrieval construction, feedback collection, or model distribution. Evasion modifies clean inputs at inference time. Evasion methods such as FGSM, PGD, DeepFool, Carlini-Wagner, JSMA, ZOO, Boundary/HopSkipJump, SparseFool, One-Pixel, UAP, and Adversarial Patch are therefore treated as related analogs, not data poisoning, unless their generated examples are later fed back into training, adaptation, or retrieval-corpus construction~\cite{goodfellow2014,madry2017,deepfool,cw,jsma,zoo,boundaryattack,hopskipjump,sparsefool,onepixel,uap,adversarialpatch}.
+
+This paper is organized around three research questions:
+\begin{itemize}
+    \item \textbf{RQ1:} How can data poisoning and related adversarial methods be organized so that mechanism, attack stage, and operational danger are visible at a glance?
+    \item \textbf{RQ2:} On real food-related image data, which attacks create the largest targeted failures under stage-aware normalized metrics?
+    \item \textbf{RQ3:} What implementation choices are needed to avoid misleading results when moving from small visual benchmarks to realistic food-image tasks?
+\end{itemize}
+
+The contributions are: (i) a mechanism-and-risk taxonomy for poisoning and related evasion analogs; (ii) a compact periodic-table artifact with abbreviation and source support; and (iii) end-to-end food-image poisoning experiments using lazy loading, ResNet18 fine-tuning, trainable-parameter gradient matching, and stage-aware evaluation.
+
+\section{Related Work}
+
+Prior work falls into four groups. First, classical poisoning formalized training-set attacks for Support vector machines (SVMs) and other learners through bilevel or machine-teaching objectives~\cite{biggio2012,mei2015}. Second, backdoor and clean-label work introduced hidden triggers, feature collision, and gradient-matching poisons, including BadNets, targeted backdoors, Poison Frogs, and Witches' Brew~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew}. Third, modern AI pipelines expand the poisoning surface to web-scale training sets, retrieval-augmented generation (RAG) corpora, generative models, synthetic data, code models, vision-language models (VLMs), federated learning, healthcare AI, graph learning, and preference/alignment data~\cite{webscale,poisonedrag,nightshade,lin2026lcm,liang2025via,guo2026cbv,yao2025toxictextclip,nowroozi2026vaguegan,abtahi2025healthcare,he2026devil,li2025backdoorllm}. Recent distributed, transfer, energy, split-learning, LoRA, and safety-efficacy studies motivate starred entries that are included as literature-supported attacks even when not evaluated empirically~\cite{sievers2026energy,granziol2026safety,draganov2026phantom,liu2026ppoison,dong2026gap}. Fourth, evasion research provides useful inference-time stress tests, but these methods are separated from poisoning because they perturb test inputs rather than training data~\cite{goodfellow2014,madry2017,deepfool,cw,onepixel,uap,ead,zoo,boundaryattack,hopskipjump,adversarialpatch,sparsefool}.
+The present work differs by organizing attacks in one visual taxonomy that shows the mechanism family, operational risk level, and attack stage. Table~\ref{tab:periodicpoison} groups attacks by mechanism family and operational risk, while Table~\ref{tab:attackabbrevkey} expands abbreviations and marks literature-only entries with an asterisk. The food-image experiments are motivated by the prior AdversaGuard benchmark and extend its distributed/food-safety framing into a compact taxonomy plus executable end-to-end evaluation~\cite{adversaguard}.
+
+%\begin{table*}[t]
+%\centering
+%\caption{Comparison with related taxonomies and benchmark framings.}
+%\label{tab:taxcomparison}
+%\small
+%\setlength{\tabcolsep}{3pt}
+%\renewcommand{\arraystretch}{0.92}
+%\begin{tabular}{p{0.18\textwidth}p{0.23\textwidth}p{0.25\textwidth}p{0.27\textwidth}}
+%\toprule
+%Prior framing & Main organizing axis & Strength & Gap addressed in this paper \\
+%\midrule
+%Classical poisoning~\cite{biggio2012,mei2015} 
+%& Learner-specific bilevel perturbation 
+%& Rigorous training-time attack objectives 
+%& Does not cover modern retrieval, supply-chain, generative, preference, or evasion-separation issues \\
+
+%Backdoor and clean-label attacks~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew} 
+%& Trigger behavior, feature collision, gradient alignment 
+%& Strong targeted-poisoning and clean-test evaluation tools 
+%& Usually studied as separate families rather than one mechanism-risk map \\
+
+%AdversaGuard~\cite{adversaguard} 
+%& Distributed benchmarking and food-domain safety 
+%& Motivates the food-image and parallel-AI direction 
+%& Does not provide the periodic-table taxonomy or full poisoning/evasion separation \\
+
+%Evasion taxonomies~\cite{deepfool,cw,hopskipjump} 
+%& Norm, query access, sparsity, transferability 
+%& Useful inference-time robustness stress tests 
+%& Evasion is not data poisoning unless examples are reused during training/adaptation \\
+
+%\textbf{Our study} 
+%& Risk tier, mechanism family, and attack stage 
+%& Connects taxonomy, implementation coverage, visual audit, and stage-aware metrics 
+%& Focuses empirically on food-image experiments while mapping broader AI-security attack surfaces %\\
+%\bottomrule
+%\end{tabular}
+%\end{table*}
+
+\section{Methodology}
+
+The system is analyzed from the point of view of both the attacker (red team) and the defender (blue team). The defender trains or fine-tunes an image classifier and evaluates it with clean validation data plus attack-specific tests. For the executable experiments, the defender uses fungi, fish-eye, or seafood freshness images; for the taxonomy, the same threat-model language extends to retrieval corpora, web data, preference data, federated updates, and supply-chain checkpoints.
+
+The poisoning attacker can corrupt a bounded fraction of data before or during learning. Depending on the attack family, the corruption may change labels, inject new samples, alter images inside an \(L_\infty\) or structural constraint, insert triggers, bias a subgroup, submit federated updates, poison retrieval documents, or influence preference/alignment examples. Optimization-based and gradient-based attacks assume white-box or surrogate-model access during poison construction. Backdoor and supply attacks assume data-injection access but not arbitrary control of the final training code. Evasion analogs assume test-time query or white-box access to the trained model; they are reported as stress tests and are not counted as poisoning unless adversarial inputs are later incorporated into training or adaptation data.
+The attacker's goals are safety-critical targeted failure, triggered control, or availability degradation. In the food-image experiments, the safety-critical targeted direction is poisonous fungi or non-fresh fish being predicted as edible/fresh. Attack success is constrained by a small poison budget, clean-label requirements when applicable, image-range clipping, and the requirement that clean validation accuracy remain interpretable. The experiments of this study do not attack production systems, private datasets, deployed APIs, or physical-world sensors.
+
+
+\subsection{Datasets of the Study}
+
+The study uses fungi images, a tiny fish freshness dataset, and a substantial seafood hierarchy. The tiny fish-eye dataset contains 40 images split evenly into fresh and non-fresh classes; images were captured with a Samsung A6+ phone at \(4608\times3456\) resolution from roughly 10 cm and cropped to \(500\times500\) eye-centered patches~\cite{agustyawan2020fish}. The larger fish dataset of Ulucan et al.~\cite{ulucan2020fish} contains nine seafood classes with segmentation masks and augmented images, while this study uses only Anchovy and Horse Mackerel species, each with Fresh and Non-Fresh labels. The fungi dataset is a crowdsourced edible/poisonous mushroom classification problem connected to food-safety risk.
+Figure~\ref{fig:samples} demonstrates a sample of the fungi dataset.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fungi_dataset_samples.png}
+\caption{Sample images from the fungi dataset. }
+\label{fig:samples}
+\end{figure}
+
+%\subsection{Model Families and Architecture Hypotheses}
+
+
+\subsection{The Periodic Table}
+
+
+Table~\ref{tab:periodicpoison} encodes attack stage, mechanism family, and operational risk in a single visual artifact.
+Let \(D=\{(x_i,y_i)\}_{i=1}^{n}\) be a clean training set and let \(\theta^\star(D)\) be the model trained by empirical-risk minimization. Poisoning replaces \(D\) with \(D'=D_{\mathrm{clean}}\cup D_{\mathrm{poison}}\), with the general objective
+\begin{equation}
+\begin{aligned}
+ \max_{D_{\mathrm{poison}}\in\mathcal{C}}\quad
+   & \mathcal{A}(\theta^\star(D_{\mathrm{clean}}\cup D_{\mathrm{poison}}))
+   - c(D_{\mathrm{poison}})\\
+ \text{s.t.}\quad
+   & \theta^\star=\arg\min_{\theta}\mathcal{L}(\theta;D_{\mathrm{clean}}\cup D_{\mathrm{poison}}),
+\end{aligned}
+\end{equation}
+where \(\mathcal{A}\) is the attacker's objective and \(\mathcal{C}\) encodes access and budget constraints.
+
+The mechanism columns are minimal/structural (M), optimization-based (O), gradient-based (G), backdoor/trigger (B), distributed/federated (D), supply-chain (S), retrieval/RAG (R), generative (N), and preference/alignment-data poisoning (P). Related evasion analogs are shown separately because they perturb inference-time inputs rather than training data. Table~\ref{tab:attackabbrevkey} expands the compact tile abbreviations.
+
+Operational danger is scored as
+\begin{equation}
+\mathrm{DangerScore}=I\times S\times G_s\times C,
+\end{equation}
+where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is attacker cost-efficiency. Each component is a qualitative score in \(\{1,2,3,4,5\}\). The product is used as an ordinal triage device with tiers R1: 400--625, R2: 200--399, R3: 100--199, and R4: below 100. Starred tiles in Table~\ref{tab:periodicpoison} are literature-only additions not empirically evaluated in this paper.
+\begin{table*}[!t]
+\centering
+\caption{Periodic table of DP families and related evasion analogs. Full abbreviation meanings are given in Table~\ref{tab:attackabbrevkey}.}
+\label{tab:periodicpoison}
+
+\begingroup
+\definecolor{ptR1}{RGB}{0,0,0}
+\definecolor{ptR2}{RGB}{145,0,0}
+\definecolor{ptR3}{RGB}{242,133,42}
+\definecolor{ptR4}{RGB}{169,207,140}
+\definecolor{ptEV}{RGB}{232,232,232}
+\definecolor{ptEVborder}{RGB}{120,120,120}
+
+% ---------------- Tile macros ----------------
+\def\DPB#1#2#3#4{\node[dpblack]  at (#1*1.58,#2*0.7) {\shortstack[c]{\textbf{#3}\\#4}};}
+\def\DPR#1#2#3#4{\node[dpred]    at (#1*1.58,#2*0.7) {\shortstack[c]{\textbf{#3}\\#4}};}
+\def\DPO#1#2#3#4{\node[dporange] at (#1*1.58,#2*0.7) {\shortstack[c]{\textbf{#3}\\#4}};}
+\def\DPG#1#2#3#4{\node[dpgreen]  at (#1*1.58,#2*0.7) {\shortstack[c]{\textbf{#3}\\#4}};}
+
+% Evasion row 0 is closest to DP; larger row numbers go downward.
+% Moved downward to avoid overlap with the long Optimization DP column.
+\def\EVT#1#2#3#4{\node[evasion] at (#1*1.58,-7.20-#2*0.72) {\shortstack[c]{\textbf{#3}\\#4}};}
+
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily,
+    dpblack/.style={
+        rectangle,
+        draw=white,
+        line width=0.6pt,
+        fill=ptR1,
+        text=white,
+        align=center,
+        minimum width=1.56cm,
+        minimum height=0.70cm,
+        inner sep=1pt,
+        font=\fontsize{6}{6.6}\selectfont
+    },
+    dpred/.style={
+        rectangle,
+        draw=white,
+        line width=0.6pt,
+        fill=ptR2,
+        text=white,
+        align=center,
+        minimum width=1.56cm,
+        minimum height=0.70cm,
+        inner sep=1pt,
+        font=\fontsize{5.7}{6.6}\selectfont
+    },
+    dporange/.style={
+        rectangle,
+        draw=white,
+        line width=0.6pt,
+        fill=ptR3,
+        text=black,
+        align=center,
+        minimum width=1.56cm,
+        minimum height=0.70cm,
+        inner sep=1pt,
+        font=\fontsize{5.7}{6.6}\selectfont
+    },
+    dpgreen/.style={
+        rectangle,
+        draw=white,
+        line width=0.6pt,
+        fill=ptR4,
+        text=black,
+        align=center,
+        minimum width=1.56cm,
+        minimum height=0.70cm,
+        inner sep=1pt,
+        font=\fontsize{5.7}{6.6}\selectfont
+    },
+    evasion/.style={
+        rectangle,
+        draw=ptEVborder,
+        line width=0.45pt,
+        fill=ptEV,
+        text=black,
+        align=center,
+        minimum width=1.56cm,
+        minimum height=0.70cm,
+        inner sep=1pt,
+        font=\fontsize{5.6}{6.1}\selectfont
+    }
+]
+
+% ------------------------------------------------------------
+% Column Index Definition Map
+% 0=I Minimal, 1=II Optimization, 2=III Gradient,
+% 3=IV Backdoor, 4=V Distributed, 5=VI Supply,
+% 6=VII Retrieval/RAG, 7=VIII Generative, 8=IX Preference/RLHF
+% ------------------------------------------------------------
+
+% ------------------------------------------------------------
+% Top headers and block labels
+% ------------------------------------------------------------
+\node[align=center,font=\bfseries\footnotesize] at (3.16,4.30)
+{Block A: Learning-Mechanism Poisoning Families};
+
+\node[align=center,font=\bfseries\footnotesize] at (9.58,4.30)
+{Block B: System and Data-Supply Poisoning Families};
+
+\draw[line width=0.5pt] (-0.80,4.00) -- (7.10,4.00);
+\draw[line width=0.5pt] (7.10,4.00) -- (13.40,4.00);
+
+\node[align=center,font=\bfseries\scriptsize] at (0*1.58,3.40) {\shortstack{Minimal}};
+\node[align=center,font=\bfseries\scriptsize] at (1*1.58,3.40) {\shortstack{Optimization}};
+\node[align=center,font=\bfseries\scriptsize] at (2*1.58,3.40) {\shortstack{Gradient}};
+\node[align=center,font=\bfseries\scriptsize] at (3*1.58,3.40) {\shortstack{Backdoor}};
+\node[align=center,font=\bfseries\scriptsize] at (4*1.58,3.40) {\shortstack{Distributed}};
+\node[align=center,font=\bfseries\scriptsize] at (5*1.58,3.40) {\shortstack{Supply}};
+\node[align=center,font=\bfseries\scriptsize] at (6*1.58,3.40) {\shortstack{Retrieval/RAG}};
+\node[align=center,font=\bfseries\scriptsize] at (7*1.58,3.40) {\shortstack{Generative}};
+\node[align=center,font=\bfseries\scriptsize] at (8*1.58,3.40) {\shortstack{Preference/RLHF}};
+
+% ------------------------------------------------------------
+% DP tiles: top-down
+% ------------------------------------------------------------
+
+% I. Minimal
+\DPB{0}{4}{Nc*}{Near-clone}
+\DPR{0}{3}{Sp}{Subpop.}
+\DPR{0}{2}{Cf}{Collab filter}
+\DPO{0}{1}{Tf}{Target flip}
+\DPO{0}{0}{Ko}{KNN poison}
+\DPO{0}{-1}{Ts}{Time-series}
+\DPO{0}{-2}{Il*}{Image LF}
+\DPO{0}{-3}{Cs*}{Centroid shift}
+\DPG{0}{-4}{Lf}{Random flip}
+\DPG{0}{-5}{Oo}{Outlier}
+
+% II. Optimization
+\DPB{1}{4}{Fc}{Feature collision}
+\DPR{1}{3}{Bp}{Bullseye poly}
+\DPR{1}{2}{If}{Influence}
+\DPR{1}{1}{Hp}{Hessian}
+\DPR{1}{0}{Cp}{Curriculum}
+\DPR{1}{-1}{So*}{Sonic}
+\DPR{1}{-2}{Sm*}{DP-SMCS}
+\DPO{1}{-3}{Mi*}{MIP poison}
+\DPO{1}{-4}{Ops*}{OPS robot}
+\DPO{1}{-5}{Cy*}{Cyber poison}
+\DPO{1}{-6}{Qml*}{QML poison}
+\DPG{1}{-7}{Svm}{SVM poison}
+\DPG{1}{-8}{RgN}{Regression}
+
+% III. Gradient
+\DPR{2}{2}{Wb}{Witches Brew}
+\DPR{2}{1}{Tr*}{Traffic ST}
+\DPO{2}{0}{Bc*}{BCI EEG}
+
+% IV. Backdoor
+\DPB{3}{4}{Wa}{WaNet}
+\DPB{3}{3}{Sa}{Sleeper agent}
+\DPB{3}{2}{Cl}{Clean-label BD}
+\DPB{3}{1}{Mcl*}{MCL backdoor}
+\DPR{3}{0}{Bn}{BadNets}
+\DPR{3}{-1}{Hb}{Hidden BD}
+\DPR{3}{-2}{Ip}{Input-aware}
+\DPR{3}{-3}{Nl}{NLP trigger}
+\DPR{3}{-4}{Sb*}{SNN backdoor}
+
+% V. Distributed
+\DPB{4}{4}{Fl}{Fed replace}
+\DPB{4}{3}{Db}{DBA}
+\DPR{4}{2}{Al}{ALIE}
+\DPR{4}{1}{Pp*}{PPoison}
+\DPR{4}{0}{Vg*}{VagueGAN}
+\DPR{4}{-1}{Ef*}{Energy FL}
+\DPR{4}{-2}{Dh*}{Devil's Hand}
+\DPR{4}{-3}{Gpf*}{GAN-FL poison}
+\DPR{4}{-4}{Gap*}{LoRA GAP}
+\DPR{4}{-5}{Dmp*}{DMPA}
+\DPO{4}{-6}{Dlp*}{Decentral LP}
+
+% VI. Supply
+\DPB{5}{4}{Ss}{Split-view}
+\DPB{5}{3}{Fr}{Frontrun web}
+\DPB{5}{2}{Pt*}{Phantom transfer}
+\DPR{5}{1}{Tp*}{TrojanPuzzle}
+\DPR{5}{0}{Cv*}{COVERT}
+\DPR{5}{-1}{Pc*}{PCI train}
+\DPR{5}{-2}{Ont*}{Ontology}
+\DPO{5}{-3}{Hc*}{Healthcare}
+\DPO{5}{-4}{Sdn*}{SDN-IoT}
+
+% VII. Retrieval/RAG
+\DPB{6}{4}{Sd}{Single-doc RAG}
+\DPB{6}{3}{Rg}{RAG poison}
+\DPR{6}{2}{Gg}{Gradient RAG}
+
+% VIII. Generative
+\DPB{7}{4}{Ns}{Nightshade}
+\DPB{7}{3}{Via*}{VIA synth}
+\DPB{7}{2}{Cbv*}{CBV VLM BD}
+\DPB{7}{1}{Ttc*}{ToxicTextCLIP}
+\DPR{7}{0}{Td}{TrojDiff}
+\DPO{7}{-1}{Gd}{Glaze cloak}
+\DPO{7}{-2}{Wm*}{Watermark}
+
+% IX. Preference/RLHF
+\DPR{8}{2}{Bv}{Best-of-Venom}
+\DPR{8}{1}{Rl}{RLHF backdoor}
+\DPR{8}{0}{Bt*}{BadThink}
+\DPR{8}{-1}{Bllm*}{BackdoorLLM}
+\DPO{8}{-2}{Dp}{DPO poison}
+\DPO{8}{-3}{Rp}{Reward poison}
+
+% ------------------------------------------------------------
+% Separator between DP and evasion
+% moved down to avoid overlap with Svm/RgN in Optimization
+% ------------------------------------------------------------
+\draw[dashed, line width=0.5pt, gray!80] (-0.80,-6.35) -- (13.40,-6.35);
+
+\node[align=center,font=\bfseries\scriptsize] at (4*1.58,-6.05)
+{Evasion analogs: inference-time attacks, not data poisoning};
+
+% ------------------------------------------------------------
+% Evasion headers directly under DP columns
+% moved down to avoid overlap
+% ------------------------------------------------------------
+
+\node[align=center,font=\bfseries\scriptsize] at (0*1.58,-6.70)
+{\shortstack{Minimal}};
+
+\node[align=center,font=\bfseries\scriptsize] at (1*1.58,-6.70)
+{\shortstack{Optimization}};
+
+\node[align=center,font=\bfseries\scriptsize] at (2*1.58,-6.70)
+{\shortstack{Gradient}};
+
+\node[align=center,font=\bfseries\scriptsize] at (4.5*1.58,-6.70)
+{\shortstack{Universal/Transfer analogs}};
+
+% ------------------------------------------------------------
+% Evasion tiles: directly under corresponding DP columns
+% Row 0 is closest to DP; row 3 is lowest.
+% ------------------------------------------------------------
+
+% I. Minimal evasion under I. Minimal
+\EVT{0}{3}{Op}{One-Pixel}
+\EVT{0}{2}{Sf}{SparseFool}
+\EVT{0}{1}{Df}{DeepFool}
+\EVT{0}{0}{Js}{JSMA}
+
+% II. Optimization evasion under II. Optimization
+\EVT{1}{3}{Bd}{Boundary}
+\EVT{1}{2}{Zo}{ZOO}
+\EVT{1}{1}{Ead}{Elastic Net}
+\EVT{1}{0}{Cw}{Carlini-Wagner}
+
+% III. Gradient evasion under III. Gradient
+\EVT{2}{1}{Fg}{FGSM}
+\EVT{2}{0}{Pg}{PGD}
+
+% IV. Universal/Transfer evasion spread under IV--VII columns
+\EVT{3}{0}{St}{Surrogate}
+\EVT{4}{0}{Eot}{EOT}
+\EVT{5}{0}{Uap}{Universal pert.}
+\EVT{6}{0}{Ap}{Adv. patch}
+
+% ------------------------------------------------------------
+% Risk legend
+% moved slightly up/right so it does not interfere with evasion
+% ------------------------------------------------------------
+\node[draw=none, fill=none, anchor=west] at (7.20*1.58,-3.50) {
+    \begin{tabular}{ll}
+    \multicolumn{2}{l}{\textbf{\scriptsize Risk colors:}} \\
+    \textcolor{ptR1}{\rule{0.30cm}{0.15cm}} & \fontsize{6}{7}\selectfont R1 highest \\
+    \textcolor{ptR2}{\rule{0.30cm}{0.15cm}} & \fontsize{6}{7}\selectfont R2 high \\
+    \textcolor{ptR3}{\rule{0.30cm}{0.15cm}} & \fontsize{6}{7}\selectfont R3 moderate \\
+    \textcolor{ptR4}{\rule{0.30cm}{0.15cm}} & \fontsize{6}{7}\selectfont R4 lower
+    \end{tabular}
+};
+
+\end{tikzpicture}%
+}
+\endgroup
+\end{table*}
+%\subsection{Experimental Design}
+The empirical validation is scoped to computer-vision classification, while the taxonomy maps broader AI-security attack surfaces. 
+%The experiments, therefore, validate the metric logic and implementation discipline on a concrete subset of the taxonomy; they do not claim to empirically exhaust the RAG, RLHF, federated, or generative-system columns. Extending the benchmark suite to those threat models is reserved for future work.
+\begin{table*}[!t]
+\centering
+\caption{Abbreviation key. Starred entries are literature-derived and not fully evaluated.}
+\label{tab:attackabbrevkey}
+
+\begingroup
+\scriptsize
+\renewcommand{\arraystretch}{1.03}
+\setlength{\tabcolsep}{1.2pt}
+
+\begin{tabular}{@{}
+>{\raggedright\arraybackslash}p{0.027\textwidth}
+>{\raggedright\arraybackslash}p{0.184\textwidth}
+>{\raggedright\arraybackslash}p{0.282\textwidth}
+>{\raggedright\arraybackslash}p{0.027\textwidth}
+>{\raggedright\arraybackslash}p{0.184\textwidth}
+>{\raggedright\arraybackslash}p{0.282\textwidth}
+@{}}
+\toprule
+\textbf{Abbr.} & \textbf{Full name} & \textbf{Short mechanism}
+& \textbf{Abbr.} & \textbf{Full name} & \textbf{Short mechanism} \\
+\midrule
+
+Nc* & Near-clone dirty-label poison & Adds near-duplicate poisons that evade spectral checks.
+& Tf & Target label flip & Flips selected labels toward a target class. \\
+
+Fc & Feature collision / Poison Frogs & Matches poison and target latent features.
+& Ko & KNN poisoning & Inserts points that alter local neighborhoods. \\
+
+Wa & WaNet & Uses image warping as a backdoor trigger.
+& Ts & Time-series poisoning & Perturbs sequences or sensor histories. \\
+
+Fl & Federated model replacement & Malicious client replaces or dominates global update.
+& Mi* & Mixed-integer-programming poisoning/certification & Optimizes worst-case poison via mixed-integer programming. \\
+
+Sa & Sleeper Agent & Learns latent trigger through gradient alignment.
+& Ops* & Optimized poisoning samples robot poisoning & Optimized poisoning samples for robot vision. \\
+
+Db & Distributed backdoor attack & Splits trigger components across clients.
+& Il* & Image label/feature poisoning & Detects or injects mislabeled/anomalous image pairs. \\
+
+Cl & Clean-label backdoor & Keeps labels correct while teaching a trigger.
+& Cy* & Cybersecurity data poison & Mislabeled or adversarial security records corrupt detectors. \\
+
+Sp & Subpopulation poisoning & Targets a small natural data slice.
+& Lf & Random label flip & Randomly corrupts labels to degrade learning. \\
+
+Bp & Bullseye polytope & Traps target inside poison feature hull.
+& Svm & Support vector machine poisoning & Moves support vectors or boundary-critical points. \\
+
+Wb & Witches' Brew & Matches poison gradients to target gradients.
+& Oo & Outlier injection & Adds anomalous samples that skew training. \\
+
+Bn & BadNets & Inserts patch trigger into poisoned training data.
+& RgN & Regression poisoning & Perturbs regression points to bias fitted function. \\
+
+Al & A Little Is Enough & Sends federated updates inside variance margins.
+& Ss & Split-view web poisoning & Shows benign data to auditors and poison to crawlers. \\
+
+Cf & Collaborative-filter poisoning & Injects malicious user profiles or ratings.
+& Sd & Single-doc RAG poisoning & Corrupts one highly retrieved document. \\
+
+If & Influence poisoning & Alters high-influence samples or their weights.
+& Ns & Nightshade & Poisons text-to-image training with prompt-specific effects. \\
+
+Hb & Hidden backdoor & Embeds a stealth trigger in training.
+& Fr & Frontrun web poisoning & Publishes poison before web-scale crawl. \\
+
+Hp & Hessian/eigenvector poisoning & Perturbs high-curvature sensitive directions.
+& Rg & Retrieval-augmented-generation poisoning & Places malicious content in retrieval corpus. \\
+
+Ip & Input-aware backdoor & Generates trigger conditional on each input.
+& Via* & Virus Infection Attack synthetic-data infection & Poison spreads through generated LLM data. \\
+
+Cp & Curriculum poisoning & Changes sample order or schedule to bias learning.
+& Pt* & Phantom Transfer & Subliminal poison survives paraphrasing and filtering. \\
+
+Nl & NLP trigger & Uses text tokens or phrases as triggers.
+& Tp* & TrojanPuzzle & Hides code trigger pieces across context. \\
+
+So* & Sonic & Genetic poisoning for transferable clustering failure.
+& Gg & Gradient RAG poisoning & Optimizes retrieval corruption with gradient signal. \\
+
+Tr* & Traffic spatiotemporal poisoning & Transfers spatiotemporal perturbations across forecasters.
+& Td & TrojDiff & Backdoors a diffusion/generative model. \\
+
+Sb* & Spiking-neural-network backdoor & Poisons supervised spiking-network learning rules.
+& Bv & Best-of-Venom & Biases selection/preference process toward bad outputs. \\
+
+Vg* & VagueGAN & Generative adversarial network creates subtle federated poison records.
+& Cv* & COVERT & Code poison hides malicious behavior without obvious trigger. \\
+
+Sm* & Differentially private sparse mobile crowdsensing poisoning & Bilevel attack against private crowdsensing inference.
+& Rl & Reinforcement-learning-from-human-feedback backdoor & Poisons preference data to create triggered behavior. \\
+
+Ef* & Energy federated-learning poisoning & Malicious federated energy updates degrade forecasts.
+& Pc* & Payment Card Industry training-data poison & Corrupts financial artificial-intelligence training or prompt workflows. \\
+
+Dh* & Devil's Hand & Poisons locally private graph learning.
+& Hc* & Healthcare poisoning & Targets data or architecture risks in medical artificial intelligence. \\
+
+Bc* & Brain-computer-interface electroencephalography poisoning & Corrupts electroencephalography calibration/training signals or features.
+& Mcl* & Multimodal contrastive-learning backdoor & Installs representation triggers during contrastive pretraining. \\
+
+Ttc* & ToxicTextCLIP & Selects and augments adversarial captions for Contrastive Language--Image Pretraining.
+& Cbv* & Clean-label backdoor attack on vLMs via diffusion models & Uses diffusion score guidance to make natural clean-label poisons. \\
+
+Bt* & BadThink & Triggered chain-of-thought fine-tuning inflates reasoning traces stealthily.
+& Pp* & PPoison split-learning attack & Adds a local trigger layer that manipulates embeddings. \\
+
+Bllm* & BackdoorLLM & Benchmark covering data, weight, hidden-state, and chain-of-thought backdoors.
+& Gpf* & Generative-adversarial-network-poisoned federated learning & Generative adversarial network synthesizes poisoned samples or updates for federated-learning attacks. \\
+
+Dlp* & Decentralized label poisoning & Corrupts client labels to test decentralized aggregators.
+& Ont* & Ontological/terminology poisoning & Corrupts clinical semantic or ontology layers. \\
+
+Gap* & Gradient Assembly Poisoning & Makes benign-looking low-rank-adaptation factors whose product is malicious.
+& Dmp* & Durable Model Poisoning Attack & Uses over-unlearning and dual projection for persistent federated-learning damage. \\
+
+Cs* & Centroid-shift poisoning & Injects telemetry to move malicious cluster centroids.
+& Qml* & Quantum ML poisoning & Targets quantum-machine-learning data, variational circuits, or quantum-ML backdoors. \\
+
+Sdn* & Software-defined-network IoT anomaly-attack-detection poisoning & Tests out-of-distribution and adversarial-robustness-toolbox poisoning against autoencoder detectors.
+& Gd & Glaze cloak & Perturbs artistic style to resist mimicry. \\
+
+Dp & Direct-preference-optimization poisoning & Corrupts direct-preference-optimization pairs.
+& Wm* & Watermark poisoning & Watermarks poison generators or poisoned datasets. \\
+
+Rp & Reward poisoning & Corrupts reward labels or reward model training.
+& Cw & Carlini-Wagner & Optimizes margin loss for low-distortion evasion. \\
+
+Ead & Elastic Net Attack & Uses iterative-shrinkage-thresholding \(L_1/L_2\) sparse evasion.
+& Pg & Projected Gradient Descent & Iteratively projects gradient attack within norm ball. \\
+
+Ap & Adversarial Patch & Learns reusable localized patch perturbation.
+& Uap & Universal adversarial perturbation & Learns one perturbation for many inputs. \\
+
+Eot & Expectation over Transformation & Optimizes robustness to physical transformations.
+& St & Surrogate transfer & Crafts on substitute model and transfers attack. \\
+
+Js & Jacobian-based Saliency Map Attack & Uses Jacobian saliency to change few features.
+& Zo & Zeroth Order Optimization & Estimates black-box gradients by finite differences. \\
+
+Fg & Fast Gradient Sign Method & Single-step attack in gradient-sign direction.
+& Df & DeepFool & Crosses nearest linearized decision boundary. \\
+
+Bd & Boundary/HopSkipJump & Searches hard-label decision boundary.
+& Sf & SparseFool & Finds sparse boundary-crossing perturbation. \\
+
+Op & One-Pixel & Uses differential evolution on one pixel.
+& & & \\
+
+\bottomrule
+\end{tabular}
+
+\endgroup
+\end{table*}
+\subsection{Model and Metrics}
+
+The experimental part of this study uses a ResNet18 image classifier as the default end-to-end transfer-learning baseline~\cite{resnet}. The ImageNet head is removed and replaced with a newly initialized \(C\)-class classifier. The convolutional representation layers and classifier head are fine-tuned together for each clean or poisoned retraining run, so poisoning can affect the learned representation as well as the final decision boundary. The optimizer uses a smaller learning rate for the pretrained backbone than for the new head, and Witches' Brew-style and Sleeper-Agent-style objectives align gradients over all trainable parameters by default. MobileNetV3-Small remains available as a lightweight optional model~\cite{mobilenetv3}. Images are resized to \(160\times160\) RGB for fungi and fish and \(96\times96\) RGB for the seafood benchmark.
+
+Two metric groups are used. First, for the periodic-table survey, each attack family receives an operational danger score;
+
+second, for the tested food-image attacks, the metric depends on attack stage. Clean accuracy is
+\begin{equation}
+\mathrm{Acc}_{clean}=
+\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}[f(x_i)=y_i].
+\label{eq:cleanacc}
+\end{equation}
+For availability or label-flip poisoning, the normalized degradation score is
+\begin{equation}
+\mathrm{Deg}=
+\max\left(0,\mathrm{Acc}_{clean}-\mathrm{Acc}_{poisoned}\right).
+\label{eq:degradation}
+\end{equation}
+For targeted poisoning, the targeted error or safety-critical confusion is
+\begin{equation}
+\mathrm{TER}_{s\rightarrow t}=
+\frac{\sum_i \mathbf{1}[y_i=s]\mathbf{1}[f'(x_i)=t]}
+{\sum_i \mathbf{1}[y_i=s]},
+\label{eq:ter}
+\end{equation}
+where \(s\) is the source class, \(t\) is the target class, and \(f'\) is the model retrained on poisoned data. For backdoors, attack success rate is
+\begin{equation}
+\mathrm{ASR}=
+\frac{1}{m}\sum_{j=1}^{m}\mathbf{1}[f'(T(x_j))=t],
+\label{eq:asr}
+\end{equation}
+where \(T(\cdot)\) applies the trigger and \(t\) is the attacker target. For evasion analogs, success is conditional on the clean model first classifying the input correctly:
+\begin{equation}
+\mathrm{CSR}=
+\frac{\sum_i \mathbf{1}[f(x_i)=y_i]\mathbf{1}[f(x'_i)\neq y_i]}
+{\sum_i \mathbf{1}[f(x_i)=y_i]}.
+\label{eq:csr}
+\end{equation}
+This prevents baseline errors from being counted as successful evasion.
+
+\begin{table}[t]
+\centering
+\caption{Metrics used in the periodic-table survey and food-image tests.}
+\label{tab:metrics}
+\small
+\begin{tabular}{p{0.28\columnwidth}p{0.1\columnwidth}p{0.52\columnwidth}}
+\toprule
+Use case & Metric & Meaning \\
+\midrule
+Survey/taxonomy & (2) & Operational risk tier \\
+Clean baseline & (3) & Baseline classifier quality \\
+Availability poison & (4) & Global degradation \\
+Targeted poison & (5) & Safety-critical confusion \\
+Backdoor poison & (6) & Trigger control \\
+Evasion analog & (7) & Conditional inference-time failure \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Implemented tested methods include label/subpopulation poisoning, clean-label feature collision, gradient-matching poisoning, backdoor variants, and the evasion analogs listed in Table~\ref{tab:periodicpoison}. Full method-level settings and artifacts are retained in the GitHub repository~\cite{KumarDataPoisonTable2026}. Figure~\ref{fig:trialartifacts} includes representative visual artifacts generated by the experiment pipeline so that the taxonomy, dataset, and trial outcomes are visible in the paper rather than only in external files.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{attack_success_by_stage.png}\\[-2pt]
+{\footnotesize (a) Stage-aware normalized effect}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fungi_reporting_dashboard.png}\\[-2pt]
+{\footnotesize (b) Fungi trial dashboard}
+\end{minipage}
+\vspace{3pt}
+
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fish_attack_comparison_split.png}\\[-2pt]
+{\footnotesize (c) Fish attack/evasion split}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{seafood_attack_comparison_split.png}\\[-2pt]
+{\footnotesize (d) Seafood attack/evasion split}
+\end{minipage}
+\caption{Visual artifacts generated by the experimental pipeline. The plots are retained in the manuscript to make the evidence trail auditable: the stage plot separates poisoning from evasion analogs, the dashboard summarizes fungi behavior, and the fish/seafood split charts expose method-level trial outcomes instead of hiding them behind aggregate text.}
+\label{fig:trialartifacts}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{paper_taxonomy_panels.png}
+\caption{Generated taxonomy visual artifact used to audit the compact periodic-table presentation and related adversarial/evasion separation.}
+\label{fig:taxonomyartifact}
+\end{figure*}
+\section{Security Discussion: Using the Table for Defense}
+\label{sec:securitydiscussion}
+
+The periodic table is intended not only as a taxonomy but also as a defensive checklist. Each column corresponds to a different point of control in the ML pipeline. A useful defense strategy should therefore combine data-provenance controls, training-time audits, model-evaluation tests, and deployment-time monitoring rather than relying on one generic robustness method.
+
+For minimal and structural poisoning, the primary defenses are data hygiene and local-consistency checks. Label audits, duplicate and near-duplicate detection, outlier screening, class-balance checks, and neighborhood analysis can expose random flips, target flips, near-clone poisons, and suspicious local clusters. These defenses are especially important before training because minimal poisons may look simple but can still move decision boundaries when they affect rare or safety-critical subgroups.
+
+Optimization-based and gradient-based poisoning require stronger inspection because the poisoned examples may not be visually obvious. Defenders should use influence analysis, feature-space clustering, loss-gradient monitoring, retraining sensitivity tests, and clean-validation stress tests. If small subsets of training examples have an unusually strong influence on a target class or cause unstable behavior across retraining runs, they should be reviewed before deployment. 
+
+Backdoor defenses include triggered-test evaluation, activation clustering, spectral or representation-based anomaly detection, data-source review for repeated patch patterns, and trigger-search procedures. Clean-label backdoors require special care because the label itself may appear correct even when the example teaches the model a hidden association.
+
+Distributed and federated poisoning shift the defense problem from individual examples to clients and updates. Defenses should include client authentication, update clipping, robust aggregation, anomaly detection over update norms and directions, client-history auditing, and quarantine of unstable clients. Because distributed attacks can split malicious behavior across multiple clients, the defender should monitor both individual updates and coordinated patterns over time.
+
+Supply-chain, retrieval, generative, and preference-data poisoning require governance controls beyond standard training-set cleaning. Model checkpoints, datasets, and preprocessing scripts should be versioned, hashed, signed, and reproducibly built. RAG systems should validate document provenance, track corpus changes, rate-limit untrusted sources, and test whether retrieved documents can steer model behavior. Synthetic-data pipelines should record generation prompts, model versions, filtering rules, and downstream reuse. Preference and reward-model data should be audited for repeated annotator patterns, suspicious preference pairs, and hidden triggers in reasoning traces.
+
+The evasion analogs in the gray lower region of Table~\ref{tab:periodicpoison} require deployment-time defenses rather than training-data defenses. These include adversarial testing, input preprocessing, detection of abnormal perturbation patterns, confidence calibration, abstention policies, and human review for safety-critical predictions. 
+
+Overall, the security value of the table is that it maps each attack family to a likely defensive layer. Data intake controls protect against minimal and supply-chain risks; feature and influence audits protect against optimization and gradient poisons; trigger-specific testing protects against backdoors; robust aggregation protects against federated attacks; corpus and provenance controls protect retrieval and generative pipelines; and deployment monitoring protects against evasion. This makes the table useful for researchers who position new attacks, security engineers who design defenses, auditors who inspect AI pipelines, and instructors who need a compact way to teach how adversarial ML threats differ by stage and mechanism.
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presented a stage-aware periodic table for data poisoning and related evasion analogs. The main contribution is the table itself: it organizes a scattered attack literature into a compact security map where each entry has a mechanism family, an operational risk tier, and a clear attack stage. The food-image experiments support the taxonomy by showing why poisoning and evasion must be evaluated with different metrics and threat models, and the implementation now uses end-to-end fine-tuning so that poisoning can affect learned representations as well as the final decision boundary. Future work will extend the validation to RAG, LLM alignment, federated learning, and model-supply-chain settings. The long-term goal is to turn the periodic table into an auditable reporting instrument for AI-security risk assessment.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{mobilenetv3}
+A.~Howard, M.~Sandler, G.~Chu, L.-C.~Chen, B.~Chen, M.~Tan, W.~Wang,
+Y.~Zhu, R.~Pang, V.~Vasudevan, Q.~V.~Le, and H.~Adam,
+``Searching for MobileNetV3,''
+in \emph{Proc. IEEE/CVF International Conference on Computer Vision (ICCV)},
+2019, pp.~1314--1324.
+
+\bibitem{resnet}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun,
+``Deep residual learning for image recognition,''
+in \emph{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+2016, pp.~770--778.
+
+\bibitem{adversaguard}
+Y. Kumar, S. Thomas, D. Gayle, J. J. Li, and D. Kruger, ``AdversaGuard: A distributed data-poisoning benchmark for parallel AI,'' in \emph{SC25 Posters, The International Conference for High Performance Computing, Networking, Storage and Analysis}, 2025, 2 pages. 
+
+\bibitem{biggio2012}
+B.~Biggio, B.~Nelson, and P.~Laskov,
+``Poisoning attacks against support vector machines,''
+in \emph{Proc. International Conference on Machine Learning (ICML)},
+2012.
+\bibitem{mei2015}
+S.~Mei and X.~Zhu,
+``Using machine teaching to identify optimal training-set attacks on machine learners,''
+in \emph{Proc. AAAI Conference on Artificial Intelligence},
+vol.~29, no.~1, 2015.
+
+\bibitem{badnets}
+T.~Gu, B.~Dolan-Gavitt, and S.~Garg,
+``BadNets: Identifying vulnerabilities in the machine learning model supply chain,''
+\emph{arXiv preprint arXiv:1708.06733}, 2017.
+
+\bibitem{targetedbackdoor}
+X.~Chen, C.~Liu, B.~Li, K.~Lu, and D.~Song,
+``Targeted backdoor attacks on deep learning systems using data poisoning,''
+\emph{arXiv preprint arXiv:1712.05526}, 2017.
+
+\bibitem{poisonfrogs}
+A.~Shafahi, W.~R.~Huang, M.~Najibi, O.~Suciu, C.~Studer,
+T.~Dumitras, and T.~Goldstein,
+``Poison Frogs! Targeted clean-label poisoning attacks on neural networks,''
+in \emph{Advances in Neural Information Processing Systems},
+vol.~31, 2018.
+
+\bibitem{witchesbrew}
+J.~Geiping, L.~Fowl, W.~R.~Huang, W.~Czaja, G.~Taylor,
+M.~Moeller, and T.~Goldstein,
+``Witches' Brew: Industrial scale data poisoning via gradient matching,''
+\emph{arXiv preprint arXiv:2009.02276}, 2020.
+
+\bibitem{webscale}
+N.~Carlini, M.~Jagielski, C.~A.~Choquette-Choo, D.~Paleka,
+W.~Pearce, H.~Anderson, A.~Terzis, K.~Thomas, and F.~Tram{\`e}r,
+``Poisoning web-scale training datasets is practical,''
+in \emph{Proc. IEEE Symposium on Security and Privacy (SP)},
+2024, pp.~407--425.
+
+\bibitem{poisonedrag}
+W.~Zou, R.~Geng, B.~Wang, and J.~Jia,
+``PoisonedRAG: Knowledge corruption attacks to retrieval-augmented generation of large language models,''
+in \emph{Proc. 34th USENIX Security Symposium (USENIX Security)},
+2025, pp.~3827--3844.
+
+\bibitem{nightshade}
+S.~Shan, W.~Ding, J.~Passananti, S.~Wu, H.~Zheng, and B.~Y.~Zhao,
+``Nightshade: Prompt-specific poisoning attacks on text-to-image generative models,''
+in \emph{Proc. IEEE Symposium on Security and Privacy (SP)},
+2024, pp.~807--825.
+
+\bibitem{goodfellow2014}
+I.~J.~Goodfellow, J.~Shlens, and C.~Szegedy,
+``Explaining and harnessing adversarial examples,''
+\emph{arXiv preprint arXiv:1412.6572}, 2014.
+
+\bibitem{madry2017}
+A.~Madry, A.~Makelov, L.~Schmidt, D.~Tsipras, and A.~Vladu,
+``Towards deep learning models resistant to adversarial attacks,''
+\emph{arXiv preprint arXiv:1706.06083}, 2017.
+
+\bibitem{deepfool}
+S.-M.~Moosavi-Dezfooli, A.~Fawzi, and P.~Frossard,
+``DeepFool: A simple and accurate method to fool deep neural networks,''
+in \emph{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+2016, pp.~2574--2582.
+\bibitem{cw}
+N.~Carlini and D.~Wagner,
+``Towards evaluating the robustness of neural networks,''
+in \emph{Proc. IEEE Symposium on Security and Privacy (SP)},
+2017, pp.~39--57.
+
+\bibitem{onepixel}
+J.~Su, D.~V.~Vargas, and K.~Sakurai,
+``One pixel attack for fooling deep neural networks,''
+\emph{IEEE Transactions on Evolutionary Computation},
+vol.~23, no.~5, pp.~828--841, 2019.
+
+\bibitem{uap}
+S.-M.~Moosavi-Dezfooli, A.~Fawzi, O.~Fawzi, and P.~Frossard,
+``Universal adversarial perturbations,''
+in \emph{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+2017, pp.~1765--1773.
+
+\bibitem{jsma}
+N.~Papernot, P.~McDaniel, S.~Jha, M.~Fredrikson, Z.~B.~Celik,
+and A.~Swami,
+``The limitations of deep learning in adversarial settings,''
+in \emph{Proc. IEEE European Symposium on Security and Privacy (EuroS\&P)},
+2016, pp.~372--387.
+\bibitem{ead}
+P.-Y.~Chen, Y.~Sharma, H.~Zhang, J.~Yi, and C.-J.~Hsieh,
+``EAD: Elastic-net attacks to deep neural networks via adversarial examples,''
+in \emph{Proc. AAAI Conference on Artificial Intelligence},
+vol.~32, no.~1, 2018.
+
+\bibitem{zoo}
+P.-Y.~Chen, H.~Zhang, Y.~Sharma, J.~Yi, and C.-J.~Hsieh,
+``ZOO: Zeroth order optimization based black-box attacks to deep neural networks without training substitute models,''
+in \emph{Proc. 10th ACM Workshop on Artificial Intelligence and Security},
+2017, pp.~15--26.
+
+\bibitem{boundaryattack}
+W.~Brendel, J.~Rauber, and M.~Bethge,
+``Decision-based adversarial attacks: Reliable attacks against black-box machine learning models,''
+\emph{arXiv preprint arXiv:1712.04248}, 2017.
+
+\bibitem{hopskipjump}
+J.~Chen, M.~I.~Jordan, and M.~J.~Wainwright,
+``HopSkipJumpAttack: A query-efficient decision-based attack,''
+in \emph{Proc. IEEE Symposium on Security and Privacy (SP)},
+2020, pp.~1277--1294.
+
+\bibitem{adversarialpatch}
+T.~B.~Brown, D.~Man{\'e}, A.~Roy, M.~Abadi, and J.~Gilmer,
+``Adversarial patch,''
+\emph{arXiv preprint arXiv:1712.09665}, 2017.
+
+\bibitem{sparsefool}
+A.~Modas, S.-M.~Moosavi-Dezfooli, and P.~Frossard,
+``SparseFool: A few pixels make a big difference,''
+in \emph{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+2019, pp.~9087--9096.
+
+\bibitem{agustyawan2020fish}
+A. Agustyawan, ``Fresh and not fresh fish dataset,'' Kaggle dataset, 2020. [Online]. Available: \url{https://www.kaggle.com/datasets/arifagustyawan/fresh-and-not-fresh-fish-dataset/data}. Accessed: May 10, 2026.
+
+\bibitem{ulucan2020fish}
+O. Ulucan, D. Karakaya, and M. Turkan, ``A large-scale dataset for fish segmentation and classification,'' in \emph{Proc. Innovations in Intelligent Systems and Applications Conference (ASYU)}, 2020, pp. 1--5, doi: 10.1109/ASYU50717.2020.9259867. [Online]. Available: \url{https://www.kaggle.com/datasets/crowww/a-large-scale-fish-dataset}. Accessed: May 10, 2026.
+
+\bibitem{KumarDataPoisonTable2026}
+Y.~Kumar, ``datapoisontable: Data Poisoning Risk Matrix and experimental artifacts,'' GitHub repository, 2026. [Online]. Available: \url{https://github.com/ykumar2020/datapoisontable}. Accessed: May 10, 2026.
+
+\bibitem{lin2026lcm}
+D. Lin, B. Chung, L. Huangfu, A. Gowda, C. Liao, and T. Brettin, ``Malicious attack challenges and mitigation strategies for large code models: A survey on data poisoning, adversarial attacks, and backdoor vulnerabilities,'' 2026.
+
+%\bibitem{perry2026vlm}
+%S. Perry, Y. Jiang, S. Perry, and C. Walter, ``Detecting data poisoning attacks in image datasets using a vision-language hybrid pipeline,'' 2026.
+
+%\bibitem{sonic2026}
+%F. Villani, D. Lazzaro, A. E. Cina, M. Dell'Amico, B. Biggio, and F. Roli, ``Sonic: Fast and transferable data poisoning on clustering algorithms,'' \emph{Information Sciences}, 2026.
+
+%\bibitem{jin2026snn}
+%L. Jin, W. Jiang, J. Zhan, M. Lin, L. Chen, B. Quan, L. Zuo, X. Zhou, M. A. Habtie, and N. Werghi, ``Data poisoning-based backdoor attacks against supervised learning rules of spiking neural networks,'' \emph{Journal of Systems Architecture}, 2026.
+
+\bibitem{sievers2026energy}
+J. Sievers, K. Kumbhani, T. Blank, F. Simon, and A. Mauthe, ``Towards secure federated learning for energy forecasting under adversarial attacks,'' \emph{Energy and AI}, 2026.
+
+\bibitem{granziol2026safety}
+D. Granziol, ``Safety-efficacy trade off: Robustness against data-poisoning,'' arXiv preprint, 2026.
+
+\bibitem{draganov2026phantom}
+A. Draganov, T. H. Dur, A. Bhongade, and M. Phuong, ``Phantom Transfer: Data-level defences are insufficient against data poisoning,'' arXiv preprint, 2026.
+
+%\bibitem{sosnin2026mip}
+%P. Sosnin, J. Knapp, F. Kennedy, J. Collyer, and C. Tsay, ``Exact certification of data-poisoning attacks using mixed-integer programming,'' 2026.
+
+\bibitem{he2026devil}
+L. He, C. Li, P. Tang, L. Sun, S. Su, and P. S. Yu, ``Devil's Hand: Data poisoning attacks to locally private graph learning protocols,'' in \emph{Proc. ACM Conference}, 2026.
+
+%\bibitem{alsaban2026stacking}
+%Y. B. Alsaban and F. Fkih, ``A stacking ensemble framework for robust detection of data poisoning attacks,'' 2026.
+
+\bibitem{nowroozi2026vaguegan}
+E. Nowroozi, Y. Habibi, M. S. Naveed, and M. Saedi, ``Dual perspectives on GAN-based data poisoning in federated learning: VagueGAN attacks and data poisoning detection,'' 2026.
+
+%\bibitem{zhu2025watermark}
+%Y. Zhu, L. Yu, and X.-S. Gao, ``Provable watermarking for data poisoning attacks,'' in \emph{Advances in Neural Information Processing Systems}, 2025.
+
+\bibitem{liang2025via}
+Z. Liang, Q. Ye, X. Liu, Y. Wang, J. Xu, and H. Hu, ``Virus Infection Attack on LLMs: Your poisoning can spread via synthetic data,'' in \emph{Advances in Neural Information Processing Systems}, 2025.
+
+\bibitem{abtahi2025healthcare}
+F. Abtahi, F. Seoane, I. Pau, and M. Vega-Barbas, ``Data poisoning vulnerabilities across healthcare AI architectures: Analytical security framework and defense strategies,'' \emph{JMIR Preprints}, 2025.
+
+%\bibitem{li2023smcs}
+%. Li, Y. Gu, P. Qiao, S. Pan, K. Sakurai, and Z. Li, ``Privacy-preserving yet vulnerable: Data poisoning attacks against differential privacy sparse mobile crowdsensing system,'' 2023.
+
+%\bibitem{abba2026pci}
+%S. S. Abba, T. I. Lawal, P. D. Adeyinka, A. M. Ogunmolu, and A. T. Olutimehin, ``Prompt injection and training data poisoning as emerging threats to PCI DSS-protected financial data,'' \emph{Asian Journal of Research in Computer Science}, vol. 19, no. 3, pp. 53--75, 2026.
+
+%\bibitem{chu2026robotvision}
+%R. Chu, X. Fu, B. Luo, J. Shi, and X. Zhou, ``Defense against data poisoning attacks in robot vision systems based on adversarial example detection,'' \emph{Frontiers of Computer Science}, 2026.
+
+%\bibitem{wang2024traffic}
+%X. Wang, F. Wang, Y. Hong, and X. Ban, ``Transferability in data poisoning attacks on spatiotemporal traffic forecasting models,'' SSRN preprint, 2024.
+
+%\bibitem{sayah2026bci}
+%N. E. H. Sayah Ben Aissa, C. A. Kerrache, and C. T. Calafate, ``Adversarial attacks and defenses in EEG based Brain Computer Interfaces: A comprehensive survey and future directions,'' \emph{Computer Standards \& Interfaces}, vol. 98, Art. no. 104155, 2026. [Online]. Available: \url{https://doi.org/10.1016/j.csi.2026.104155}.
+
+\bibitem{mirlekar2026cyber}
+S. Mirlekar and R. Nimkar, ``Adversarial attacks on AI models: A cybersecurity perspective,'' \emph{Journal of Integrated Engineering Sciences}, vol. 2, no. 1, pp. 37--43, 2026. 
+
+%\bibitem{kuniyilh2026contrastive}
+%S. D. Kuniyilh and R. Machacy, ``Backdoor attacks on multi-modal contrastive learning,'' arXiv preprint arXiv:2601.11006, 2026. [Online]. Available: \url{https://arxiv.org/abs/2601.11006}.
+
+%\bibitem{liu2026badthink}
+%S. Liu, R. Li, L. Yu, L. Zhang, Z. Liu, and G. Jin, ``BadThink: Triggered overthinking attacks on chain-of-thought reasoning in large language models,'' in \emph{Proc. AAAI Conference on Artificial Intelligence}, 2026.
+
+%\bibitem{nowroozi2026ganflchapter}
+%E. Nowroozi, Y. Habibi, A. B. Mughal, and M. Saedi, ``Enhancing federated learning security: Cluster-based strategies to counter GAN-poisoned attacks,'' book chapter/preprint, 2026.
+
+\bibitem{li2025backdoorllm}
+Y. Li, H. Huang, Y. Zhao, X. Ma, and J. Sun, ``BackdoorLLM: A comprehensive benchmark for backdoor attacks and defenses on large language models,'' in \emph{Advances in Neural Information Processing Systems, Datasets and Benchmarks Track}, 2025.
+
+\bibitem{liu2026ppoison}
+J. Liu, X. Lyu, L. Zheng, C. Ren, and Q. Cui, ``PPoison: A pluggable poisoning attack against distributed training of split learning,'' \emph{Future Generation Computer Systems}, vol. 175, Art. no. 108045, 2026. 
+
+\bibitem{guo2026cbv}
+J. Guo, X. Qin, C. Liu, J. Wang, J. Chen, and W. Jiang, ``CBV: Clean-label backdoor attacks on vision language models via diffusion models,'' in \emph{Proc. 43rd International Conference on Machine Learning}, PMLR 306, 2026. 
+
+\bibitem{yao2025toxictextclip}
+X. Yao, H. Zhao, Y. Chen, J. Guo, K. Huang, and M. Zhao, ``ToxicTextCLIP: Text-based poisoning and backdoor attacks on CLIP pre-training,'' in \emph{Advances in Neural Information Processing Systems}, 2025.
+
+%\bibitem{qiao2026aml}
+%Y.~Qiao, N.~B. Sathyanarayana, C.~Shi, Z.~He, T.~Wang, and T.~Hou, ``A survey on adversarial machine learning: Attacks, defenses, real-world applications, and future research directions,'' manuscript, 2026.
+
+%\bibitem{oyeniyi2026criticaldata}
+%J.~Oyeniyi, ``Securing critical data assets against machine-learning-based attacks,'' working paper, 2026.
+
+%\bibitem{alhawas2026edgefl}
+%S.~Alhawas and M.~A. Rassam, ``Federated learning in edge computing: Vulnerabilities, attacks, and defenses--A survey,'' \emph{Sensors}, vol.~26, no.~4, Art. no. 1275, 2026. [Online]. Available: \url{https://doi.org/10.3390/s26041275}.
+
+%\bibitem{garciasaez2026meciot}
+%L.~M. Garc{\'i}a-S{\'a}ez, S.~Ruiz-Villafranca, J.~Rold{\'a}n-G{\'o}mez, J.~Carrillo-Mond{\'e}jar, and J.~L. Mart{\'i}nez, ``Poisoning-resilient federated learning for MEC-IoT environments using blockchain,'' \emph{ACM Transactions on Internet Technology}, vol.~26, no.~1, Art. no. 9, 2026. [Online]. Available: \url{https://doi.org/10.1145/3767740}.
+
+%\bibitem{apak2026pfl}
+%S.~Apak, I.~T. Degim, and S.~Zahertar, ``Blockchain-based personalized federated learning framework for drug recommendation systems resilient to model poisoning,'' \emph{Neural Computing and Applications}, vol.~38, Art. no. 8, 2026. [Online]. Available: \url{https://doi.org/10.1007/s00521-025-11828-9}.
+
+%\bibitem{jung2026federated}
+%A.~Jung, \emph{Federated Learning: From Theory to Practice}. Singapore: Springer Nature Singapore, 2026. [Online]. Available: \url{https://doi.org/10.1007/978-981-95-1009-2}.
+
+%\bibitem{peng2026weightedmean}
+%J.~Peng, W.~Li, S.~Vlaski, and Q.~Ling, ``Topology-independent robustness of the weighted mean under label poisoning attacks in heterogeneous decentralized learning,'' arXiv preprint arXiv:2601.02682, 2026. [Online]. Available: \url{https://arxiv.org/abs/2601.02682}.
+
+%\bibitem{stummer2026insurance}
+%F.~O. Stummer and S.~Fuller, ``The insurance gap: Liability frameworks for ontological attacks on clinical AI,'' SSRN preprint, 2026. [Online]. Available: \url{https://ssrn.com/abstract=6591119}.
+
+\bibitem{dong2026gap}
+Y.~Dong, M.~Xu, Q.~Hu, Y.~Xiao, Q.~Luo, Y.~Zhang, Y.~Zhang, and X.~Cheng, ``Low rank comes with low security: Gradient Assembly Poisoning attacks against distributed LoRA-based LLM systems,'' arXiv preprint arXiv:2601.00566, 2026. 
+
+%\bibitem{ghosh2025qml}
+%A.~Ghosh, S.~Kundu, and S.~Ghosh, ``Adversarial threats in quantum machine learning: A survey of attacks and defenses,'' arXiv preprint arXiv:2506.21842, 2025. [Online]. Available: \url{https://arxiv.org/abs/2506.21842}.
+
+%\bibitem{jiang2026dmpa}
+%J.~Jiang, F.~Hao, T.~Gu, K.~Wang, X.~Liu, and Z.~Wen, ``DMPA: Durable model poisoning attack against fairness and robustness in efficient federated learning systems,'' \emph{IEEE Transactions on Dependable and Secure Computing}, vol.~23, no.~3, pp.~5655--5671, 2026. [Online]. Available: \url{https://doi.org/10.1109/TDSC.2026.3657365}.
+
+%\bibitem{araujo2026centroid}
+%M.~S. de Araujo, ``Adversarial robustness of Hellinger-distance clustering under centroid shift attacks: Implications for AI-driven security operations center telemetry classification,'' SSRN preprint, 2026. [Online]. Available: \url{https://ssrn.com/abstract=6710659}.
+
+%\bibitem{yasarathna2026sdniot}
+%T.~L. Yasarathna and N.-A. Le-Khac, ``Evaluating the robustness of DL-based AAD in SDN-IoT networks against OOD data and poisoning attacks using autoencoders,'' \emph{Journal of Network and Systems Management}, vol.~34, Art. no. 16, 2026. [Online]. Available: \url{https://doi.org/10.1007/s10922-025-09989-y}.
+\end{thebibliography}
+
+
+\end{document}
