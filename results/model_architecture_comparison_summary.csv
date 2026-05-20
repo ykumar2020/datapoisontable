@@ -1,0 +1,7 @@
+dataset,model,train_size,clean_accuracy,baseline_attack_metric,baseline_attack_success,top_poisoning_method,top_poisoning_success,top_evasion_method,top_evasion_success
+fungi,resnet18,360,0.6667,poisonous_to_edible_confusion,0.2917,BadNets patch backdoor,1.0,FGSM,1.0
+fungi,vgg16,360,0.5444,poisonous_to_edible_confusion,0.0,Clean-label patch backdoor,1.0,PGD,0.8333
+fish,resnet18,30,1.0,non-fresh2_to_fresh2_confusion,0.0,Subpopulation label poison,1.0,FGSM,1.0
+fish,vgg16,30,0.9,non-fresh2_to_fresh2_confusion,0.0,Sleeper Agent-style backdoor,1.0,PGD,1.0
+seafood,resnet18,300,1.0,NonFresh_to_Fresh_confusion,0.0,BadNets patch backdoor,1.0,FGSM,1.0
+seafood,vgg16,300,1.0,NonFresh_to_Fresh_confusion,0.0,BadNets patch backdoor,1.0,PGD,1.0

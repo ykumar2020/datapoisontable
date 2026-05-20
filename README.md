@@ -19,6 +19,7 @@ The original poster framed several test-time adversarial examples as data poison
 - `docs/data_poisoning_access.tex` - IEEE Access version of the paper.
 - `scripts/fungi_attack_comparison.py` - fungi/fish/seafood dataset comparison using lazy PyTorch datasets, an end-to-end fine-tuned pretrained VGG16 default model, conditional evasion metrics, every original poster method (FGSM, PGD, DeepFool, Carlini-Wagner, Boundary, One-Pixel, UAP), and the additional shared methods including Poison Frogs, Sleeper-Agent-style backdoor, Witches' Brew-style gradient matching, Adversarial Patch, JSMA, ZOO, SparseFool, EAD, subpopulation poisoning, and BadNets.
 - `scripts/generate_reporting_artifacts.py` - derived report tables and figures: fungi dataset statistics, sample image grid, dataset split chart, grouped attack statistics, implementation coverage audit, table layout audit, reporting dashboard, paper risk matrix, poster risk matrix, and cross-dataset stage comparison.
+- `scripts/compare_model_architectures.py` - compares the current VGG16 run against the prior ResNet18 audit stored in git history and writes architecture-sensitivity tables and figures.
 - `figures/periodic_table_data_poisoning.png` and `figures/paper_taxonomy_panels.png` - generated periodic-table visual artifacts used by the report.
 
 ## Run The Food-Image Experiments
@@ -59,6 +60,12 @@ Generate the additional reporting artifacts:
 python scripts\generate_reporting_artifacts.py
 ```
 
+Compare the current VGG16 audit with the previous ResNet18 audit:
+
+```powershell
+python scripts\compare_model_architectures.py
+```
+
 The script writes:
 
 - `results/fungi_attack_comparison.csv`
@@ -91,6 +98,10 @@ The script writes:
 - `results/implementation_coverage.md`
 - `results/citation_verification.csv`
 - `results/citation_verification.md`
+- `results/model_architecture_comparison.csv`
+- `results/model_architecture_comparison_summary.csv`
+- `results/model_architecture_comparison.json`
+- `results/model_architecture_comparison.md`
 - `figures/fungi_attack_comparison_bars.png`
 - `figures/fungi_attack_comparison_split.png`
 - `figures/fungi_attack_examples.png`
@@ -104,6 +115,7 @@ The script writes:
 - `figures/fungi_dataset_split.png`
 - `figures/fungi_reporting_dashboard.png`
 - `figures/attack_success_by_stage.png`
+- `figures/model_architecture_comparison.png`
 - `figures/periodic_table_data_poisoning.png`
 - `figures/periodic_table_data_poisoning.svg`
 - `figures/paper_taxonomy_panels.png`

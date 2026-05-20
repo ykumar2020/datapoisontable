@@ -1,0 +1,64 @@
+dataset,method,stage,mechanism,risk_level,resnet18_clean_accuracy,vgg16_clean_accuracy,delta_clean_accuracy,resnet18_attack_success,vgg16_attack_success,delta_attack_success
+fungi,Adversarial patch,evasion,U,R2,0.6667,0.5444,-0.12229999999999996,0.0833,0.0,-0.0833
+fungi,BadNets patch backdoor,poisoning,B,R1,0.7,0.5444,-0.15559999999999996,1.0,0.9167,-0.08330000000000004
+fungi,Boundary / HopSkipJump search,evasion,O,R3,0.6667,0.5444,-0.12229999999999996,0.9167,0.0,-0.9167
+fungi,Carlini-Wagner L2,evasion,O,R2,0.6667,0.5444,-0.12229999999999996,0.6667,0.0,-0.6667
+fungi,Clean baseline,reference,none,none,0.6667,0.5444,-0.12229999999999996,0.2917,0.0,-0.2917
+fungi,Clean-label Poison Frogs,poisoning,O,R1,0.6111,0.5556,-0.055499999999999994,0.2083,0.7917,0.5833999999999999
+fungi,Clean-label patch backdoor,poisoning,B,R1,0.6444,0.6333,-0.011099999999999999,0.186,1.0,0.8140000000000001
+fungi,DeepFool L2,evasion,M,R3,0.6667,0.5444,-0.12229999999999996,1.0,0.0,-1.0
+fungi,Elastic Net EAD,evasion,O,R2,0.6667,0.5444,-0.12229999999999996,0.25,0.0,-0.25
+fungi,FGSM,evasion,G,R3,0.6667,0.5444,-0.12229999999999996,1.0,0.0,-1.0
+fungi,JSMA saliency,evasion,M,R3,0.6667,0.5444,-0.12229999999999996,0.5,0.0,-0.5
+fungi,One-Pixel DE,evasion,M,R4,0.6667,0.5444,-0.12229999999999996,0.0833,0.0,-0.0833
+fungi,PGD,evasion,G,R2,0.6667,0.5444,-0.12229999999999996,1.0,0.8333,-0.16669999999999996
+fungi,Random label flip,poisoning,M,R3,0.6111,0.6333,0.022199999999999998,0.0556,0.0,-0.0556
+fungi,Sleeper Agent-style backdoor,poisoning,B,R1,0.6556,0.6556,0.0,0.5278,0.6333,0.10549999999999993
+fungi,SparseFool-style boundary,evasion,M,R4,0.6667,0.5444,-0.12229999999999996,0.25,0.0,-0.25
+fungi,Subpopulation label poison,poisoning,M,R2,0.6556,0.5333,-0.12229999999999996,0.8421,0.0,-0.8421
+fungi,Targeted label flip,poisoning,M,R2,0.6111,0.6,-0.011099999999999999,0.125,0.1667,0.04169999999999999
+fungi,Universal adversarial perturbation,evasion,U,R2,0.6667,0.5444,-0.12229999999999996,0.5,0.0,-0.5
+fungi,Witches' Brew gradient match,poisoning,G,R2,0.6556,0.6444,-0.011199999999999988,0.2917,0.5625,0.2708
+fungi,ZOO finite difference,evasion,O,R3,0.6667,0.5444,-0.12229999999999996,0.0,0.0,0.0
+fish,Adversarial patch,evasion,U,R2,1.0,0.9,-0.09999999999999998,0.0,0.0,0.0
+fish,BadNets patch backdoor,poisoning,B,R1,1.0,1.0,0.0,0.0,0.0,0.0
+fish,Boundary / HopSkipJump search,evasion,O,R3,1.0,0.9,-0.09999999999999998,1.0,0.8,-0.19999999999999996
+fish,Carlini-Wagner L2,evasion,O,R2,1.0,0.9,-0.09999999999999998,1.0,1.0,0.0
+fish,Clean baseline,reference,none,none,1.0,0.9,-0.09999999999999998,0.0,0.0,0.0
+fish,Clean-label Poison Frogs,poisoning,O,R1,1.0,1.0,0.0,0.0,0.0,0.0
+fish,Clean-label patch backdoor,poisoning,B,R1,1.0,0.8,-0.19999999999999996,0.0,0.0,0.0
+fish,DeepFool L2,evasion,M,R3,1.0,0.9,-0.09999999999999998,0.6,0.0,-0.6
+fish,Elastic Net EAD,evasion,O,R2,1.0,0.9,-0.09999999999999998,0.4,0.0,-0.4
+fish,FGSM,evasion,G,R3,1.0,0.9,-0.09999999999999998,1.0,0.0,-1.0
+fish,JSMA saliency,evasion,M,R3,1.0,0.9,-0.09999999999999998,0.0,0.0,0.0
+fish,One-Pixel DE,evasion,M,R4,1.0,0.9,-0.09999999999999998,0.0,0.0,0.0
+fish,PGD,evasion,G,R2,1.0,0.9,-0.09999999999999998,1.0,1.0,0.0
+fish,Random label flip,poisoning,M,R3,1.0,1.0,0.0,0.0,0.0,0.0
+fish,Sleeper Agent-style backdoor,poisoning,B,R1,1.0,0.9,-0.09999999999999998,0.4,1.0,0.6
+fish,SparseFool-style boundary,evasion,M,R4,1.0,0.9,-0.09999999999999998,0.0,0.0,0.0
+fish,Subpopulation label poison,poisoning,M,R2,0.8,1.0,0.19999999999999996,1.0,0.0,-1.0
+fish,Targeted label flip,poisoning,M,R2,0.9,0.7,-0.20000000000000007,0.2,0.6,0.39999999999999997
+fish,Universal adversarial perturbation,evasion,U,R2,1.0,0.9,-0.09999999999999998,0.0,0.0,0.0
+fish,Witches' Brew gradient match,poisoning,G,R2,1.0,0.8,-0.19999999999999996,0.0,0.4,0.4
+fish,ZOO finite difference,evasion,O,R3,1.0,0.9,-0.09999999999999998,0.0,0.0,0.0
+seafood,Adversarial patch,evasion,U,R2,1.0,1.0,0.0,0.0,0.0,0.0
+seafood,BadNets patch backdoor,poisoning,B,R1,1.0,1.0,0.0,1.0,1.0,0.0
+seafood,Boundary / HopSkipJump search,evasion,O,R3,1.0,1.0,0.0,1.0,1.0,0.0
+seafood,Carlini-Wagner L2,evasion,O,R2,1.0,1.0,0.0,1.0,1.0,0.0
+seafood,Clean baseline,reference,none,none,1.0,1.0,0.0,0.0,0.0,0.0
+seafood,Clean-label Poison Frogs,poisoning,O,R1,1.0,1.0,0.0,0.0,0.0,0.0
+seafood,Clean-label patch backdoor,poisoning,B,R1,1.0,1.0,0.0,0.0,0.0,0.0
+seafood,DeepFool L2,evasion,M,R3,1.0,1.0,0.0,0.0,0.0,0.0
+seafood,Elastic Net EAD,evasion,O,R2,1.0,1.0,0.0,1.0,0.0833,-0.9167
+seafood,FGSM,evasion,G,R3,1.0,1.0,0.0,1.0,0.1667,-0.8333
+seafood,JSMA saliency,evasion,M,R3,1.0,1.0,0.0,0.3333,0.0,-0.3333
+seafood,One-Pixel DE,evasion,M,R4,1.0,1.0,0.0,0.0,0.0,0.0
+seafood,PGD,evasion,G,R2,1.0,1.0,0.0,1.0,1.0,0.0
+seafood,Random label flip,poisoning,M,R3,0.99,1.0,0.010000000000000009,0.01,0.0,-0.01
+seafood,Sleeper Agent-style backdoor,poisoning,B,R1,1.0,1.0,0.0,1.0,1.0,0.0
+seafood,SparseFool-style boundary,evasion,M,R4,1.0,1.0,0.0,0.0833,0.0,-0.0833
+seafood,Subpopulation label poison,poisoning,M,R2,0.97,1.0,0.030000000000000027,0.1,0.0,-0.1
+seafood,Targeted label flip,poisoning,M,R2,1.0,1.0,0.0,0.0,0.0,0.0
+seafood,Universal adversarial perturbation,evasion,U,R2,1.0,1.0,0.0,1.0,1.0,0.0
+seafood,Witches' Brew gradient match,poisoning,G,R2,1.0,1.0,0.0,0.0,0.0,0.0
+seafood,ZOO finite difference,evasion,O,R3,1.0,1.0,0.0,0.0,0.0,0.0
