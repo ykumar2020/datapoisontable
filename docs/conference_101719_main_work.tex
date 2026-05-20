@@ -95,7 +95,7 @@ The contributions are: (i) a mechanism-and-risk taxonomy for poisoning; (ii) a c
 
 \section{Related Work}
 
-Prior work falls into three poisoning groups. First, classical poisoning formalized training-set attacks for Support vector machines (SVMs) and other learners through bilevel or machine-teaching objectives~\cite{biggio2012,mei2015}. Second, backdoor and clean-label work introduced hidden triggers, feature collision, meta-learning, gradient-matching poisons, and stealthier natural or frequency-domain triggers, including BadNets, targeted backdoors, Poison Frogs, Witches' Brew, MetaPoison, Refool, and SIG~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew,metapoison2020,refool2020,sig2019}. Third, modern AI pipelines expand the poisoning surface to web-scale training sets, retrieval-augmented generation (RAG) corpora, generative models, synthetic data, code models, model hubs, indirect prompt-injection data, vision-language models (VLMs), federated learning, healthcare AI, graph learning, and preference/alignment data~\cite{webscale,poisonedrag,nightshade,modelhub2024,indirectprompt2023,lin2026lcm,liang2025via,guo2026cbv,yao2025toxictextclip,nowroozi2026vaguegan,abtahi2025healthcare,kgpoison2019,he2026devil,li2025backdoorllm}. Recent distributed, transfer, energy, split-learning, LoRA, sybil, Byzantine-robustness-bypass, RLAIF, chain-of-thought, and safety-efficacy studies motivate starred entries that are included as literature-supported attacks even when not evaluated empirically~\cite{sievers2026energy,granziol2026safety,draganov2026phantom,liu2026ppoison,dong2026gap,sybilfl2020,alie2019,rlaif2023,badthink2026}.
+Prior work falls into three poisoning groups. First, classical poisoning formalized training-set attacks for Support vector machines (SVMs) and other learners through bilevel or machine-teaching objectives~\cite{biggio2012,mei2015}. Second, backdoor and clean-label work introduced hidden triggers, feature collision, meta-learning, gradient-matching poisons, and stealthier natural or frequency-domain triggers, including BadNets, targeted backdoors, Poison Frogs, Witches' Brew, MetaPoison, Refool, and SIG~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew,metapoison2020,refool2020,sig2019}. Third, modern AI pipelines expand the poisoning surface to web-scale training sets, retrieval-augmented generation (RAG) corpora, generative models, synthetic data, code models, model hubs, indirect prompt-injection data, vision-language models (VLMs), federated learning, healthcare AI, graph learning, agent memories, recursive synthetic-data loops, and preference/alignment data~\cite{webscale,poisonedrag,nightshade,modelhub2024,indirectprompt2023,lin2026lcm,liang2025via,guo2026cbv,yao2025toxictextclip,nowroozi2026vaguegan,abtahi2025healthcare,kgpoison2019,he2026devil,memorypoison2026,modelcollapse2024,li2025backdoorllm}. Recent distributed, transfer, energy, split-learning, LoRA, sybil, Byzantine-robustness-bypass, RLAIF, chain-of-thought, and safety-efficacy studies motivate starred entries that are included as literature-supported attacks even when not evaluated empirically~\cite{sievers2026energy,granziol2026safety,draganov2026phantom,liu2026ppoison,dong2026gap,sybilfl2020,alie2019,rlaif2023,badthink2026}.
 
 Inference-time evasion is related adversarial-machine-learning work, but it is outside the scope of the proposed poisoning table because its causal intervention is different: evasion perturbs test inputs after training, whereas poisoning corrupts data before or during learning, retrieval construction, feedback collection, or model distribution~\cite{goodfellow2014,madry2017}. Evasion methods are therefore discussed only as a boundary condition and are not included in the taxonomy or empirical comparisons.
 The present work differs by organizing attacks in one visual taxonomy that shows the mechanism family, operational risk level, and attack stage. Table~\ref{tab:periodicpoison} groups attacks by mechanism family and operational risk, while Table~\ref{tab:attackabbrevkey} expands abbreviations and marks literature-only entries with an asterisk. The food-image experiments are motivated by the prior AdversaGuard benchmark and extend its distributed/food-safety framing into a compact taxonomy plus executable end-to-end evaluation~\cite{adversaguard}.
@@ -141,7 +141,7 @@ Let \(D=\{(x_i,y_i)\}_{i=1}^{n}\) be a clean training set and let \(\theta^\star
 \end{equation}
 where \(\mathcal{A}\) is the attacker's objective and \(\mathcal{C}\) encodes access and budget constraints.
 
-The mechanism columns are minimal/structural (M), optimization-based (O), gradient-based (G), backdoor/trigger (B), distributed/federated (D), supply-chain (S), retrieval/RAG (R), generative (N), and preference/alignment-data poisoning (P). Table~\ref{tab:attackabbrevkey} expands the compact tile abbreviations.
+The mechanism columns are minimal/structural (M), optimization-based (O), gradient-based (G), backdoor/trigger (B), distributed/federated (D), supply-chain (S), retrieval/RAG (R), generative (N), preference/alignment-data poisoning (P), agentic/memory poisoning (A), and synthetic-data-loop poisoning (Y). Table~\ref{tab:attackabbrevkey} expands the compact tile abbreviations.
 
 Operational danger is scored as
 \begin{equation}
@@ -222,7 +222,8 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 % Column Index Definition Map
 % 0=I Minimal, 1=II Optimization, 2=III Gradient,
 % 3=IV Backdoor, 4=V Distributed, 5=VI Supply,
-% 6=VII Retrieval/RAG, 7=VIII Generative, 8=IX Preference/RLHF
+% 6=VII Retrieval/RAG, 7=VIII Generative, 8=IX Preference/RLHF,
+% 9=X Agentic/Memory, 10=XI Synthetic Loops
 % ------------------------------------------------------------
 
 % ------------------------------------------------------------
@@ -231,11 +232,11 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \node[align=center,font=\bfseries\footnotesize] at (3.16,4.30)
 {Block A: Learning-Mechanism Poisoning Families};
 
-\node[align=center,font=\bfseries\footnotesize] at (9.58,4.30)
+\node[align=center,font=\bfseries\footnotesize] at (11.10,4.30)
 {Block B: System and Data-Supply Poisoning Families};
 
 \draw[line width=0.5pt] (-0.80,4.00) -- (7.10,4.00);
-\draw[line width=0.5pt] (7.10,4.00) -- (13.40,4.00);
+\draw[line width=0.5pt] (7.10,4.00) -- (16.60,4.00);
 
 \node[align=center,font=\bfseries\scriptsize] at (0*1.58,3.40) {\shortstack{Minimal}};
 \node[align=center,font=\bfseries\scriptsize] at (1*1.58,3.40) {\shortstack{Optimization}};
@@ -246,6 +247,8 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \node[align=center,font=\bfseries\scriptsize] at (6*1.58,3.40) {\shortstack{Retrieval/RAG}};
 \node[align=center,font=\bfseries\scriptsize] at (7*1.58,3.40) {\shortstack{Generative}};
 \node[align=center,font=\bfseries\scriptsize] at (8*1.58,3.40) {\shortstack{Preference/RLHF}};
+\node[align=center,font=\bfseries\scriptsize] at (9*1.58,3.40) {\shortstack{Agentic/Memory}};
+\node[align=center,font=\bfseries\scriptsize] at (10*1.58,3.40) {\shortstack{Synthetic Loops}};
 
 % ------------------------------------------------------------
 % DP tiles: top-down
@@ -260,8 +263,11 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPO{0}{-1}{Ts*}{Time-series}
 \DPO{0}{-2}{Il*}{Image LF}
 \DPO{0}{-3}{Cs*}{Centroid shift}
-\DPG{0}{-4}{Lf}{Random flip}
-\DPG{0}{-5}{Oo*}{Outlier}
+\DPO{0}{-4}{Ni*}{Noise inject}
+\DPO{0}{-5}{Di*}{Data inject}
+\DPO{0}{-6}{Aer*}{AE recycle}
+\DPG{0}{-7}{Lf}{Random flip}
+\DPG{0}{-8}{Oo*}{Outlier}
 
 % II. Optimization
 \DPB{1}{4}{Fc}{Feature collision}
@@ -283,7 +289,8 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPR{2}{3}{Gm*}{Grad match}
 \DPR{2}{2}{Wb}{Witches Brew}
 \DPR{2}{1}{Tr*}{Traffic ST}
-\DPO{2}{0}{Bc*}{BCI EEG}
+\DPR{2}{0}{Gi*}{Grad inversion}
+\DPO{2}{-1}{Bc*}{BCI EEG}
 
 % IV. Backdoor
 \DPB{3}{4}{Wa*}{WaNet}
@@ -298,6 +305,9 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPR{3}{-5}{Rf*}{Refool}
 \DPR{3}{-6}{Sig*}{SIG}
 \DPR{3}{-7}{Ab*}{Adaptive BD}
+\DPR{3}{-8}{Pbd*}{Physical BD}
+\DPR{3}{-9}{Dyn*}{Dynamic BD}
+\DPR{3}{-10}{Ub*}{Universal BD}
 
 % V. Distributed
 \DPB{4}{4}{Fl*}{Fed replace}
@@ -312,20 +322,24 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPR{4}{-5}{Dmp*}{DMPA}
 \DPR{4}{-6}{Sy*}{Sybil}
 \DPR{4}{-7}{Br*}{Byz bypass}
-\DPO{4}{-8}{Dlp*}{Decentral LP}
+\DPR{4}{-8}{Kra*}{Krum resist}
+\DPR{4}{-9}{Frd*}{Free-rider}
+\DPO{4}{-10}{Dlp*}{Decentral LP}
 
 % VI. Supply
-\DPB{5}{4}{Ss*}{Split-view}
-\DPB{5}{3}{Mh*}{Model hub}
-\DPB{5}{2}{Fr*}{Frontrun web}
-\DPB{5}{1}{Pt*}{Phantom transfer}
-\DPR{5}{0}{Tp*}{TrojanPuzzle}
-\DPR{5}{-1}{Cv*}{COVERT}
-\DPR{5}{-2}{Pi*}{Indirect prompt}
-\DPR{5}{-3}{Pc*}{PCI train}
-\DPR{5}{-4}{Ont*}{Ontology}
-\DPO{5}{-5}{Hc*}{Healthcare}
-\DPO{5}{-6}{Sdn*}{SDN-IoT}
+\DPB{5}{4}{Ws*}{Web-scale}
+\DPB{5}{3}{Ss*}{Split-view}
+\DPB{5}{2}{Mh*}{Model hub}
+\DPB{5}{1}{Fr*}{Frontrun web}
+\DPB{5}{0}{Pt*}{Phantom transfer}
+\DPR{5}{-1}{Tp*}{TrojanPuzzle}
+\DPR{5}{-2}{Cv*}{COVERT}
+\DPR{5}{-3}{Pi*}{Indirect prompt}
+\DPR{5}{-4}{Api*}{API poison}
+\DPR{5}{-5}{Pc*}{PCI train}
+\DPR{5}{-6}{Ont*}{Ontology}
+\DPO{5}{-7}{Hc*}{Healthcare}
+\DPO{5}{-8}{Sdn*}{SDN-IoT}
 
 % VII. Retrieval/RAG
 \DPB{6}{4}{Sd*}{Single-doc RAG}
@@ -333,6 +347,8 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPB{6}{2}{Ep*}{Embedding poison}
 \DPR{6}{1}{Gg*}{Gradient RAG}
 \DPR{6}{0}{Kg*}{KG poison}
+\DPR{6}{-1}{Mv*}{Multi-vector}
+\DPR{6}{-2}{Doc*}{Doc inject}
 
 % VIII. Generative
 \DPB{7}{4}{Ns*}{Nightshade}
@@ -353,11 +369,28 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPO{8}{-2}{Dp*}{DPO poison}
 \DPO{8}{-3}{Rp*}{Reward poison}
 \DPR{8}{-4}{Af*}{RLAIF poison}
+\DPR{8}{-5}{Sft*}{SFT poison}
+\DPR{8}{-6}{Prm*}{ProcessRM}
+\DPR{8}{-7}{Abk*}{Align break}
+\DPO{8}{-8}{Hi*}{Hallucinate}
+
+% X. Agentic/Memory
+\DPB{9}{4}{Am*}{Agent memory}
+\DPR{9}{3}{Tl*}{Tool poison}
+\DPR{9}{2}{Lc*}{Long-context}
+\DPO{9}{1}{Mac*}{Multi-agent}
+
+% XI. Synthetic Loops
+\DPB{10}{4}{Mcp*}{Model collapse}
+\DPR{10}{3}{Syn*}{Synthetic poison}
+\DPR{10}{2}{Si*}{Self-improve}
+\DPR{10}{1}{W2s*}{Weak-to-strong}
+\DPO{10}{0}{Ur*}{Unlearn resist}
 
 % ------------------------------------------------------------
 % Risk legend
 % ------------------------------------------------------------
-\node[draw=none, fill=none, anchor=west] at (7.20*1.58,-3.50) {
+\node[draw=none, fill=none, anchor=west] at (8.45*1.58,-7.65) {
     \begin{tabular}{ll}
     \multicolumn{2}{l}{\textbf{\scriptsize Risk colors:}} \\
     \textcolor{ptR1}{\rule{0.30cm}{0.15cm}} & \fontsize{6}{7}\selectfont R1 highest \\
@@ -524,6 +557,45 @@ Af* & AI-feedback poisoning & Corrupts model-generated preference or critique da
 & Ct* & Chain-of-thought poisoning & Teaches malicious reasoning traces while preserving plausible answers. \\
 
 Mm* & Multimodal injection & Hides cross-modal triggers or instructions in image-text/audio-text data.
+& Ni* & Noise injection poisoning & Adds broad label or feature noise to reduce model availability. \\
+
+Di* & Data injection poisoning & Inserts malicious samples without complex optimization.
+& Aer* & Adversarial-example recycling & Reuses crafted training-set adversarial examples as poisons. \\
+
+Gi* & Gradient inversion/leakage poison & Uses recovered or leaked gradients to craft training corruption.
+& Pbd* & Physical backdoor & Trains triggers that survive camera, print, or sensor transformations. \\
+
+Dyn* & Dynamic backdoor & Changes trigger behavior by context, time, input, or generator state.
+& Ub* & Universal backdoor & Learns a broadly reusable trigger across many inputs or tasks. \\
+
+Kra* & Krum-resistant poisoning & Designs distributed updates that bypass robust aggregation rules.
+& Frd* & Free-rider poisoning & Submits random, stale, or zero updates while consuming the global model. \\
+
+Ws* & Web-scale pretraining poison & Seeds Common Crawl, LAION-like, or foundation-model corpora.
+& Api* & API poisoning & Corrupts external API data used for training, context, or feedback. \\
+
+Mv* & Multi-vector retrieval poison & Injects multiple vector-database collisions for target query clusters.
+& Doc* & Adversarial document injection & Adds malicious chunks or documents to dominate retrieval context. \\
+
+Sft* & Supervised-fine-tuning poisoning & Corrupts instruction-tuning data after pretraining.
+& Prm* & Process-reward-model poisoning & Corrupts stepwise reasoning rewards or process-supervision labels. \\
+
+Abk* & Alignment-breaking poison & Trains away safety guardrails or refusal behavior through poisoned data.
+& Hi* & Hallucination induction & Teaches confident false facts through curated poisoned examples. \\
+
+Am* & Agent-memory poisoning & Writes malicious memories that steer later agent behavior.
+& Tl* & Tool-use poisoning & Corrupts tool descriptions, outputs, or traces used by agents. \\
+
+Lc* & Long-context needle poison & Buries delayed instructions in long retrieved contexts.
+& Mac* & Multi-agent collusion poison & Corrupts shared traces or memories across interacting agents. \\
+
+Mcp* & Model-collapse/self-consumption poison & Feeds recursive synthetic data that erodes distributional coverage.
+& Syn* & Synthetic-data-loop poison & Contaminates generated corpora reused for future training. \\
+
+Si* & Self-improvement loop poison & Corrupts self-generated feedback or iterative alignment loops.
+& W2s* & Weak-to-strong poisoning & Lets weaker supervisors or teachers poison stronger student updates. \\
+
+Ur* & Unlearning-resistant poisoning & Crafts poisons or backdoors that persist after removal or unlearning.
 & & & \\
 
 \bottomrule
@@ -633,7 +705,7 @@ Distributed and federated poisoning shift the defense problem from individual ex
 
 Supply-chain, retrieval, generative, and preference-data poisoning require governance controls beyond standard training-set cleaning. Model checkpoints, datasets, and preprocessing scripts should be versioned, hashed, signed, and reproducibly built. RAG systems should validate document provenance, track corpus changes, rate-limit untrusted sources, and test whether retrieved documents can steer model behavior. Synthetic-data pipelines should record generation prompts, model versions, filtering rules, and downstream reuse. Preference and reward-model data should be audited for repeated annotator patterns, suspicious preference pairs, and hidden triggers in reasoning traces.
 
-Overall, the security value of the table is that it maps each poisoning family to a likely defensive layer. Data intake controls protect against minimal and supply-chain risks; feature and influence audits protect against optimization and gradient poisons; trigger-specific testing protects against backdoors; robust aggregation protects against federated attacks; and corpus, provenance, and feedback controls protect retrieval, generative, and preference-learning pipelines. This makes the table useful for researchers who position new attacks, security engineers who design defenses, auditors who inspect AI pipelines, and instructors who need a compact way to teach how data-poisoning threats differ by stage and mechanism.
+Overall, the security value of the table is that it maps each poisoning family to a likely defensive layer. Data intake controls protect against minimal and supply-chain risks; feature and influence audits protect against optimization and gradient poisons; trigger-specific testing protects against backdoors; robust aggregation protects against federated attacks; corpus, provenance, and feedback controls protect retrieval, generative, and preference-learning pipelines; and memory/version-lineage controls protect agentic systems and recursive synthetic-data loops. This makes the table useful for researchers who position new attacks, security engineers who design defenses, auditors who inspect AI pipelines, and instructors who need a compact way to teach how data-poisoning threats differ by stage and mechanism.
 \section{Conclusion}
 \label{sec:conclusion}
 
@@ -716,6 +788,18 @@ S.~Shan, W.~Ding, J.~Passananti, S.~Wu, H.~Zheng, and B.~Y.~Zhao,
 ``Nightshade: Prompt-specific poisoning attacks on text-to-image generative models,''
 in \emph{Proc. IEEE Symposium on Security and Privacy (SP)},
 2024, pp.~807--825.
+
+\bibitem{memorypoison2026}
+B.~D.~Sunil, I.~Sinha, P.~Maheshwari, S.~Todmal, S.~Mallik, and S.~Mishra,
+``Memory poisoning attack and defense on memory based LLM-agents,''
+arXiv preprint arXiv:2601.05504, 2026. [Online]. Available:
+\url{https://arxiv.org/abs/2601.05504}.
+
+\bibitem{modelcollapse2024}
+I.~Shumailov, Z.~Shumaylov, Y.~Zhao, N.~Papernot, R.~Anderson, and Y.~Gal,
+``AI models collapse when trained on recursively generated data,''
+\emph{Nature}, vol.~631, pp.~755--759, 2024. [Online]. Available:
+\url{https://www.nature.com/articles/s41586-024-07566-y}.
 
 \bibitem{goodfellow2014}
 I.~J.~Goodfellow, J.~Shlens, and C.~Szegedy,
