@@ -83,14 +83,15 @@ Data Poisoning, Adversarial Machine Learning, AI Security, Threat Taxonomy, Back
 Machine learning (ML) systems increasingly depend on data that is scraped, labeled, filtered, retrieved, fine-tuned, or reused across organizations. These data pipelines create a cybersecurity attack surface: an adversary can manipulate training data, retrieval context, alignment feedback, federated updates, or model-supply-chain artifacts without changing the model code itself~\cite{mirlekar2026cyber}. This paper organizes that landscape into a compact risk-by-mechanism periodic table for AI security reporting.
 The central distinction is the attack stage. Data poisoning modifies data before or during training, fine-tuning, retrieval construction, feedback collection, or model distribution. Evasion modifies clean inputs at inference time. Evasion methods such as FGSM, PGD, DeepFool, Carlini-Wagner, JSMA, ZOO, Boundary/HopSkipJump, SparseFool, One-Pixel, UAP, and Adversarial Patch are therefore treated as related analogs, not data poisoning, unless their generated examples are later fed back into training, adaptation, or retrieval-corpus construction~\cite{goodfellow2014,madry2017,deepfool,cw,jsma,zoo,boundaryattack,hopskipjump,sparsefool,onepixel,uap,adversarialpatch}.
 
-This paper is organized around three research questions:
+This paper is organized around four research questions:
 \begin{itemize}
-    \item \textbf{RQ1:} How can data poisoning and related adversarial methods be organized so that mechanism, attack stage, and operational danger are visible at a glance?
-    \item \textbf{RQ2:} On real food-related image data, which attacks create the largest targeted failures under stage-aware normalized metrics?
-    \item \textbf{RQ3:} What implementation choices are needed to avoid misleading results when moving from small visual benchmarks to realistic food-image tasks?
+    \item \textbf{RQ1:} Can data poisoning and related adversarial methods be organized in a compact table that makes mechanism family, attack stage, and operational danger visible at a glance?
+    \item \textbf{RQ2:} Which metric definitions are needed to compare poisoning, backdoor, and evasion-analog results without mixing incompatible threat models?
+    \item \textbf{RQ3:} On food-related image data, which implemented poisoning families create the largest safety-critical targeted failures under those stage-aware metrics?
+    \item \textbf{RQ4:} How sensitive are the empirical conclusions to realistic implementation choices such as lazy loading, end-to-end fine-tuning, conditional evaluation, dataset size, and model architecture?
 \end{itemize}
 
-The contributions are: (i) a mechanism-and-risk taxonomy for poisoning and related evasion analogs; (ii) a compact periodic-table artifact with abbreviation and source support; and (iii) end-to-end food-image poisoning experiments using lazy loading, VGG16 fine-tuning, trainable-parameter gradient matching, and stage-aware evaluation.
+The contributions are: (i) a mechanism-and-risk taxonomy for poisoning and related evasion analogs; (ii) a compact periodic-table artifact with abbreviation and source support; (iii) stage-aware metric definitions for poisoning, backdoor, and evasion-analog evaluation; and (iv) end-to-end food-image poisoning experiments using lazy loading, VGG16 fine-tuning, trainable-parameter gradient matching, conditional evaluation, and architecture comparison.
 
 \section{Related Work}
 
@@ -722,6 +723,10 @@ To compare architecture sensitivity, the repository also preserves the immediate
 \label{fig:archcompare}
 \end{figure*}
 
+\subsection{Answers to the Research Questions}
+
+The study answers each research question explicitly. \textbf{RQ1} is answered by Table~\ref{tab:periodicpoison}, which organizes old and recent attacks by mechanism family, operational risk tier, and attack stage, with Table~\ref{tab:attackabbrevkey} providing full names, descriptions, and sources. \textbf{RQ2} is answered by Table~\ref{tab:metrics} and (2)--(7), which separate clean accuracy, degradation, targeted error, backdoor ASR, and conditional evasion success so incompatible threat models are not collapsed into one metric. \textbf{RQ3} is answered by the food-image trials: the strongest tested poisoning effects are backdoor or clean-label/feature-space attacks, including fungi clean-label patch backdoor \(1.0\), BadNets \(0.9167\), Poison Frogs \(0.7917\), fish Sleeper-Agent-style \(1.0\), and seafood BadNets/Sleeper-Agent-style \(1.0\). \textbf{RQ4} is answered by the implementation and architecture audit: lazy loading, use of nonduplicate available data, end-to-end VGG16 fine-tuning, trainable-parameter gradient objectives, conditional evaluation, and the ResNet18/VGG16 comparison in Figure~\ref{fig:archcompare} are necessary to interpret the results without reducing the study to a toy benchmark.
+
 \section{Security Discussion: Using the Table for Defense}
 \label{sec:securitydiscussion}
 
@@ -743,7 +748,7 @@ Overall, the security value of the table is that it maps each attack family to a
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper presented a stage-aware periodic table for data poisoning and related evasion analogs. The main contribution is the table itself: it organizes a scattered attack literature into a compact security map where each entry has a mechanism family, an operational risk tier, and a clear attack stage. The food-image experiments support the taxonomy by showing why poisoning and evasion must be evaluated with different metrics and threat models, and the implementation now uses end-to-end fine-tuning so that poisoning can affect learned representations as well as the final decision boundary. Future work will extend the validation to RAG, LLM alignment, federated learning, and model-supply-chain settings. The long-term goal is to turn the periodic table into an auditable reporting instrument for AI-security risk assessment.
+This paper presented a stage-aware periodic table for data poisoning and related evasion analogs. The research questions are answered as follows: the table gives a compact mechanism-risk-stage map for old and new attacks; the metric section separates poisoning, backdoor, and evasion-analog quantities; the food-image experiments identify backdoor and clean-label/feature-space attacks as the strongest tested poisoning families; and the implementation study shows that architecture, dataset size, conditional evaluation, and end-to-end fine-tuning materially affect interpretation. The main contribution is therefore not a single benchmark score but an auditable reporting structure that connects taxonomy, threat model, metric choice, and experimental evidence. Future work will extend the validation to RAG, LLM alignment, federated learning, and model-supply-chain settings. The long-term goal is to turn the periodic table into a practical instrument for AI-security risk assessment.
 
 
 \begin{thebibliography}{99}
