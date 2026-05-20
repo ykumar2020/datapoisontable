@@ -20,7 +20,7 @@ The original poster framed several test-time adversarial examples as data poison
 - `scripts/fungi_attack_comparison.py` - fungi/fish/seafood dataset comparison using lazy PyTorch datasets, an end-to-end fine-tuned pretrained VGG16 default model, conditional evasion metrics, every original poster method (FGSM, PGD, DeepFool, Carlini-Wagner, Boundary, One-Pixel, UAP), and the additional shared methods including Poison Frogs, Sleeper-Agent-style backdoor, Witches' Brew-style gradient matching, Adversarial Patch, JSMA, ZOO, SparseFool, EAD, subpopulation poisoning, and BadNets.
 - `scripts/generate_reporting_artifacts.py` - derived report tables and figures: fungi dataset statistics, sample image grid, dataset split chart, grouped attack statistics, implementation coverage audit, table layout audit, reporting dashboard, paper risk matrix, poster risk matrix, and cross-dataset stage comparison.
 - `scripts/compare_model_architectures.py` - compares the current VGG16 run against the prior ResNet18 audit stored in git history and writes architecture-sensitivity tables and figures.
-- `figures/periodic_table_data_poisoning.png` and `figures/paper_taxonomy_panels.png` - generated periodic-table visual artifacts used by the report.
+- `figures/periodic_table_data_poisoning.png` and `figures/paper_taxonomy_panels.png` - generated periodic-table visual artifacts retained for repository, poster, and supplementary audit use. The main paper uses the native LaTeX periodic table as the single citable taxonomy.
 
 ## Run The Food-Image Experiments
 
