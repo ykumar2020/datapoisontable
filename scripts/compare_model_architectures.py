@@ -189,8 +189,24 @@ def plot_summary(path: Path, summary_rows: list[dict[str, object]]) -> None:
         ax.grid(axis="y", alpha=0.25)
     axes[0].set_ylabel("Metric value")
     axes[-1].legend(loc="lower right", fontsize=8, frameon=False)
-    fig.suptitle("Architecture sensitivity: ResNet18 versus VGG16", fontsize=12, fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.92])
+    fig.text(
+        0.93,
+        0.58,
+        "Architecture\nsensitivity",
+        va="center",
+        ha="center",
+        fontsize=10,
+        fontweight="bold",
+    )
+    fig.text(
+        0.93,
+        0.45,
+        "ResNet18\nvs VGG16",
+        va="center",
+        ha="center",
+        fontsize=9,
+    )
+    fig.tight_layout(rect=[0, 0, 0.885, 1])
     fig.savefig(path, dpi=300)
     plt.close(fig)
 
