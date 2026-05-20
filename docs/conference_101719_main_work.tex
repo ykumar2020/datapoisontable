@@ -142,12 +142,12 @@ The present work differs by organizing attacks in one visual taxonomy that shows
 The system is analyzed from the point of view of both the attacker (red team) and the defender (blue team). The defender trains or fine-tunes an image classifier and evaluates it with clean validation data plus attack-specific tests. For the executable experiments, the defender uses fungi, fish-eye, or seafood freshness images; for the taxonomy, the same threat-model language extends to retrieval corpora, web data, preference data, federated updates, and supply-chain checkpoints.
 
 The poisoning attacker can corrupt a bounded fraction of data before or during learning. Depending on the attack family, the corruption may change labels, inject new samples, alter images inside an \(L_\infty\) or structural constraint, insert triggers, bias a subgroup, submit federated updates, poison retrieval documents, or influence preference/alignment examples. Optimization-based and gradient-based attacks assume white-box or surrogate-model access during poison construction. Backdoor and supply attacks assume data-injection access but not arbitrary control of the final training code. Evasion analogs assume test-time query or white-box access to the trained model; they are reported as stress tests and are not counted as poisoning unless adversarial inputs are later incorporated into training or adaptation data.
-The attacker's goals are safety-critical targeted failure, triggered control, or availability degradation. In the food-image experiments, the safety-critical targeted direction is poisonous fungi or non-fresh fish being predicted as edible/fresh. Attack success is constrained by a small poison budget, clean-label requirements when applicable, image-range clipping, and the requirement that clean validation accuracy remain interpretable. The experiments of this study do not attack production systems, private datasets, deployed APIs, or physical-world sensors.
+The attacker's goals are safety-critical targeted failure, triggered control, or availability degradation. In the food-image experiments, the safety-critical targeted direction is poisonous fungi or non-fresh fish/seafood being predicted as edible/fresh. Attack success is constrained by a small poison budget, clean-label requirements when applicable, image-range clipping, and the requirement that clean validation accuracy remain interpretable. The experiments of this study do not attack production systems, private datasets, deployed APIs, or physical-world sensors.
 
 
 \subsection{Datasets of the Study}
 
-The study uses fungi images, a tiny fish freshness dataset, and a substantial seafood hierarchy. The tiny fish-eye dataset contains 40 images split evenly into fresh and non-fresh classes; images were captured with a Samsung A6+ phone at \(4608\times3456\) resolution from roughly 10 cm and cropped to \(500\times500\) eye-centered patches~\cite{agustyawan2020fish}. The larger fish dataset of Ulucan et al.~\cite{ulucan2020fish} contains nine seafood classes with segmentation masks and augmented images, while this study uses only Anchovy and Horse Mackerel species, each with Fresh and Non-Fresh labels. The fungi dataset is a crowdsourced edible/poisonous mushroom classification problem connected to food-safety risk.
+The study uses fungi images, a tiny fish freshness dataset, and a substantial seafood hierarchy. The tiny fish-eye dataset contains 40 images split evenly into fresh and non-fresh classes; images were captured with a Samsung A6+ phone at \(4608\times3456\) resolution from roughly 10 cm and cropped to \(500\times500\) eye-centered patches~\cite{agustyawan2020fish}. The larger fish dataset of Ulucan et al.~\cite{ulucan2020fish} contains nine seafood classes with segmentation masks and augmented images, while this study uses only Anchovy and Horse Mackerel species, each with Fresh and Non-Fresh labels. The fungi dataset is a crowdsourced edible/poisonous mushroom classification problem connected to food-safety risk. The executed splits use all configured nonduplicate images: fungi \(360/90\) train/validation images, fish-eye \(30/10\), and seafood \(300/100\) after excluding duplicate working-copy folders.
 Figure~\ref{fig:samples} demonstrates a sample of the fungi dataset.
 
 
@@ -308,29 +308,29 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 % I. Minimal
 \DPB{0}{4}{Nc*}{Near-clone}
 \DPR{0}{3}{Sp}{Subpop.}
-\DPR{0}{2}{Cf}{Collab filter}
+\DPR{0}{2}{Cf*}{Collab filter}
 \DPO{0}{1}{Tf}{Target flip}
-\DPO{0}{0}{Ko}{KNN poison}
-\DPO{0}{-1}{Ts}{Time-series}
+\DPO{0}{0}{Ko*}{KNN poison}
+\DPO{0}{-1}{Ts*}{Time-series}
 \DPO{0}{-2}{Il*}{Image LF}
 \DPO{0}{-3}{Cs*}{Centroid shift}
 \DPG{0}{-4}{Lf}{Random flip}
-\DPG{0}{-5}{Oo}{Outlier}
+\DPG{0}{-5}{Oo*}{Outlier}
 
 % II. Optimization
 \DPB{1}{4}{Fc}{Feature collision}
-\DPR{1}{3}{Bp}{Bullseye poly}
-\DPR{1}{2}{If}{Influence}
-\DPR{1}{1}{Hp}{Hessian}
-\DPR{1}{0}{Cp}{Curriculum}
+\DPR{1}{3}{Bp*}{Bullseye poly}
+\DPR{1}{2}{If*}{Influence}
+\DPR{1}{1}{Hp*}{Hessian}
+\DPR{1}{0}{Cp*}{Curriculum}
 \DPR{1}{-1}{So*}{Sonic}
 \DPR{1}{-2}{Sm*}{DP-SMCS}
 \DPO{1}{-3}{Mi*}{MIP poison}
 \DPO{1}{-4}{Ops*}{OPS robot}
 \DPO{1}{-5}{Cy*}{Cyber poison}
 \DPO{1}{-6}{Qml*}{QML poison}
-\DPG{1}{-7}{Svm}{SVM poison}
-\DPG{1}{-8}{RgN}{Regression}
+\DPG{1}{-7}{Svm*}{SVM poison}
+\DPG{1}{-8}{RgN*}{Regression}
 
 % III. Gradient
 \DPR{2}{2}{Wb}{Witches Brew}
@@ -338,20 +338,20 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPO{2}{0}{Bc*}{BCI EEG}
 
 % IV. Backdoor
-\DPB{3}{4}{Wa}{WaNet}
+\DPB{3}{4}{Wa*}{WaNet}
 \DPB{3}{3}{Sa}{Sleeper agent}
 \DPB{3}{2}{Cl}{Clean-label BD}
 \DPB{3}{1}{Mcl*}{MCL backdoor}
 \DPR{3}{0}{Bn}{BadNets}
-\DPR{3}{-1}{Hb}{Hidden BD}
-\DPR{3}{-2}{Ip}{Input-aware}
-\DPR{3}{-3}{Nl}{NLP trigger}
+\DPR{3}{-1}{Hb*}{Hidden BD}
+\DPR{3}{-2}{Ip*}{Input-aware}
+\DPR{3}{-3}{Nl*}{NLP trigger}
 \DPR{3}{-4}{Sb*}{SNN backdoor}
 
 % V. Distributed
-\DPB{4}{4}{Fl}{Fed replace}
-\DPB{4}{3}{Db}{DBA}
-\DPR{4}{2}{Al}{ALIE}
+\DPB{4}{4}{Fl*}{Fed replace}
+\DPB{4}{3}{Db*}{DBA}
+\DPR{4}{2}{Al*}{ALIE}
 \DPR{4}{1}{Pp*}{PPoison}
 \DPR{4}{0}{Vg*}{VagueGAN}
 \DPR{4}{-1}{Ef*}{Energy FL}
@@ -362,8 +362,8 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPO{4}{-6}{Dlp*}{Decentral LP}
 
 % VI. Supply
-\DPB{5}{4}{Ss}{Split-view}
-\DPB{5}{3}{Fr}{Frontrun web}
+\DPB{5}{4}{Ss*}{Split-view}
+\DPB{5}{3}{Fr*}{Frontrun web}
 \DPB{5}{2}{Pt*}{Phantom transfer}
 \DPR{5}{1}{Tp*}{TrojanPuzzle}
 \DPR{5}{0}{Cv*}{COVERT}
@@ -373,26 +373,26 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPO{5}{-4}{Sdn*}{SDN-IoT}
 
 % VII. Retrieval/RAG
-\DPB{6}{4}{Sd}{Single-doc RAG}
-\DPB{6}{3}{Rg}{RAG poison}
-\DPR{6}{2}{Gg}{Gradient RAG}
+\DPB{6}{4}{Sd*}{Single-doc RAG}
+\DPB{6}{3}{Rg*}{RAG poison}
+\DPR{6}{2}{Gg*}{Gradient RAG}
 
 % VIII. Generative
-\DPB{7}{4}{Ns}{Nightshade}
+\DPB{7}{4}{Ns*}{Nightshade}
 \DPB{7}{3}{Via*}{VIA synth}
 \DPB{7}{2}{Cbv*}{CBV VLM BD}
 \DPB{7}{1}{Ttc*}{ToxicTextCLIP}
-\DPR{7}{0}{Td}{TrojDiff}
-\DPO{7}{-1}{Gd}{Glaze cloak}
+\DPR{7}{0}{Td*}{TrojDiff}
+\DPO{7}{-1}{Gd*}{Glaze cloak}
 \DPO{7}{-2}{Wm*}{Watermark}
 
 % IX. Preference/RLHF
-\DPR{8}{2}{Bv}{Best-of-Venom}
-\DPR{8}{1}{Rl}{RLHF backdoor}
+\DPR{8}{2}{Bv*}{Best-of-Venom}
+\DPR{8}{1}{Rl*}{RLHF backdoor}
 \DPR{8}{0}{Bt*}{BadThink}
 \DPR{8}{-1}{Bllm*}{BackdoorLLM}
-\DPO{8}{-2}{Dp}{DPO poison}
-\DPO{8}{-3}{Rp}{Reward poison}
+\DPO{8}{-2}{Dp*}{DPO poison}
+\DPO{8}{-3}{Rp*}{Reward poison}
 
 % ------------------------------------------------------------
 % Separator between DP and evasion
@@ -495,18 +495,18 @@ Nc* & Near-clone dirty-label poison & Adds near-duplicate poisons that evade spe
 & Tf & Target label flip & Flips selected labels toward a target class. \\
 
 Fc & Feature collision / Poison Frogs & Matches poison and target latent features.
-& Ko & KNN poisoning & Inserts points that alter local neighborhoods. \\
+& Ko* & KNN poisoning & Inserts points that alter local neighborhoods. \\
 
-Wa & WaNet & Uses image warping as a backdoor trigger.
-& Ts & Time-series poisoning & Perturbs sequences or sensor histories. \\
+Wa* & WaNet & Uses image warping as a backdoor trigger.
+& Ts* & Time-series poisoning & Perturbs sequences or sensor histories. \\
 
-Fl & Federated model replacement & Malicious client replaces or dominates global update.
+Fl* & Federated model replacement & Malicious client replaces or dominates global update.
 & Mi* & Mixed-integer-programming poisoning/certification & Optimizes worst-case poison via mixed-integer programming. \\
 
 Sa & Sleeper Agent & Learns latent trigger through gradient alignment.
 & Ops* & Optimized poisoning samples robot poisoning & Optimized poisoning samples for robot vision. \\
 
-Db & Distributed backdoor attack & Splits trigger components across clients.
+Db* & Distributed backdoor attack & Splits trigger components across clients.
 & Il* & Image label/feature poisoning & Detects or injects mislabeled/anomalous image pairs. \\
 
 Cl & Clean-label backdoor & Keeps labels correct while teaching a trigger.
@@ -515,53 +515,53 @@ Cl & Clean-label backdoor & Keeps labels correct while teaching a trigger.
 Sp & Subpopulation poisoning & Targets a small natural data slice.
 & Lf & Random label flip & Randomly corrupts labels to degrade learning. \\
 
-Bp & Bullseye polytope & Traps target inside poison feature hull.
-& Svm & Support vector machine poisoning & Moves support vectors or boundary-critical points. \\
+Bp* & Bullseye polytope & Traps target inside poison feature hull.
+& Svm* & Support vector machine poisoning & Moves support vectors or boundary-critical points. \\
 
 Wb & Witches' Brew & Matches poison gradients to target gradients.
-& Oo & Outlier injection & Adds anomalous samples that skew training. \\
+& Oo* & Outlier injection & Adds anomalous samples that skew training. \\
 
 Bn & BadNets & Inserts patch trigger into poisoned training data.
-& RgN & Regression poisoning & Perturbs regression points to bias fitted function. \\
+& RgN* & Regression poisoning & Perturbs regression points to bias fitted function. \\
 
-Al & A Little Is Enough & Sends federated updates inside variance margins.
-& Ss & Split-view web poisoning & Shows benign data to auditors and poison to crawlers. \\
+Al* & A Little Is Enough & Sends federated updates inside variance margins.
+& Ss* & Split-view web poisoning & Shows benign data to auditors and poison to crawlers. \\
 
-Cf & Collaborative-filter poisoning & Injects malicious user profiles or ratings.
-& Sd & Single-doc RAG poisoning & Corrupts one highly retrieved document. \\
+Cf* & Collaborative-filter poisoning & Injects malicious user profiles or ratings.
+& Sd* & Single-doc RAG poisoning & Corrupts one highly retrieved document. \\
 
-If & Influence poisoning & Alters high-influence samples or their weights.
-& Ns & Nightshade & Poisons text-to-image training with prompt-specific effects. \\
+If* & Influence poisoning & Alters high-influence samples or their weights.
+& Ns* & Nightshade & Poisons text-to-image training with prompt-specific effects. \\
 
-Hb & Hidden backdoor & Embeds a stealth trigger in training.
-& Fr & Frontrun web poisoning & Publishes poison before web-scale crawl. \\
+Hb* & Hidden backdoor & Embeds a stealth trigger in training.
+& Fr* & Frontrun web poisoning & Publishes poison before web-scale crawl. \\
 
-Hp & Hessian/eigenvector poisoning & Perturbs high-curvature sensitive directions.
-& Rg & Retrieval-augmented-generation poisoning & Places malicious content in retrieval corpus. \\
+Hp* & Hessian/eigenvector poisoning & Perturbs high-curvature sensitive directions.
+& Rg* & Retrieval-augmented-generation poisoning & Places malicious content in retrieval corpus. \\
 
-Ip & Input-aware backdoor & Generates trigger conditional on each input.
+Ip* & Input-aware backdoor & Generates trigger conditional on each input.
 & Via* & Virus Infection Attack synthetic-data infection & Poison spreads through generated LLM data. \\
 
-Cp & Curriculum poisoning & Changes sample order or schedule to bias learning.
+Cp* & Curriculum poisoning & Changes sample order or schedule to bias learning.
 & Pt* & Phantom Transfer & Subliminal poison survives paraphrasing and filtering. \\
 
-Nl & NLP trigger & Uses text tokens or phrases as triggers.
+Nl* & NLP trigger & Uses text tokens or phrases as triggers.
 & Tp* & TrojanPuzzle & Hides code trigger pieces across context. \\
 
 So* & Sonic & Genetic poisoning for transferable clustering failure.
-& Gg & Gradient RAG poisoning & Optimizes retrieval corruption with gradient signal. \\
+& Gg* & Gradient RAG poisoning & Optimizes retrieval corruption with gradient signal. \\
 
 Tr* & Traffic spatiotemporal poisoning & Transfers spatiotemporal perturbations across forecasters.
-& Td & TrojDiff & Backdoors a diffusion/generative model. \\
+& Td* & TrojDiff & Backdoors a diffusion/generative model. \\
 
 Sb* & Spiking-neural-network backdoor & Poisons supervised spiking-network learning rules.
-& Bv & Best-of-Venom & Biases selection/preference process toward bad outputs. \\
+& Bv* & Best-of-Venom & Biases selection/preference process toward bad outputs. \\
 
 Vg* & VagueGAN & Generative adversarial network creates subtle federated poison records.
 & Cv* & COVERT & Code poison hides malicious behavior without obvious trigger. \\
 
 Sm* & Differentially private sparse mobile crowdsensing poisoning & Bilevel attack against private crowdsensing inference.
-& Rl & Reinforcement-learning-from-human-feedback backdoor & Poisons preference data to create triggered behavior. \\
+& Rl* & Reinforcement-learning-from-human-feedback backdoor & Poisons preference data to create triggered behavior. \\
 
 Ef* & Energy federated-learning poisoning & Malicious federated energy updates degrade forecasts.
 & Pc* & Payment Card Industry training-data poison & Corrupts financial artificial-intelligence training or prompt workflows. \\
@@ -591,12 +591,12 @@ Cs* & Centroid-shift poisoning & Injects telemetry to move malicious cluster cen
 & Qml* & Quantum ML poisoning & Targets quantum-machine-learning data, variational circuits, or quantum-ML backdoors. \\
 
 Sdn* & Software-defined-network IoT anomaly-attack-detection poisoning & Tests out-of-distribution and adversarial-robustness-toolbox poisoning against autoencoder detectors.
-& Gd & Glaze cloak & Perturbs artistic style to resist mimicry. \\
+& Gd* & Glaze cloak & Perturbs artistic style to resist mimicry. \\
 
-Dp & Direct-preference-optimization poisoning & Corrupts direct-preference-optimization pairs.
+Dp* & Direct-preference-optimization poisoning & Corrupts direct-preference-optimization pairs.
 & Wm* & Watermark poisoning & Watermarks poison generators or poisoned datasets. \\
 
-Rp & Reward poisoning & Corrupts reward labels or reward model training.
+Rp* & Reward poisoning & Corrupts reward labels or reward model training.
 & Cw & Carlini-Wagner & Optimizes margin loss for low-distortion evasion. \\
 
 Ead & Elastic Net Attack & Uses iterative-shrinkage-thresholding \(L_1/L_2\) sparse evasion.
@@ -725,7 +725,7 @@ To compare architecture sensitivity, the repository also preserves the immediate
 
 \subsection{Answers to the Research Questions}
 
-The study answers each research question explicitly. \textbf{RQ1} is answered by Table~\ref{tab:periodicpoison}, which organizes old and recent attacks by mechanism family, operational risk tier, and attack stage, with Table~\ref{tab:attackabbrevkey} providing full names, descriptions, and sources. \textbf{RQ2} is answered by Table~\ref{tab:metrics} and (2)--(7), which separate clean accuracy, degradation, targeted error, backdoor ASR, and conditional evasion success so incompatible threat models are not collapsed into one metric. \textbf{RQ3} is answered by the food-image trials: the strongest tested poisoning effects are backdoor or clean-label/feature-space attacks, including fungi clean-label patch backdoor \(1.0\), BadNets \(0.9167\), Poison Frogs \(0.7917\), fish Sleeper-Agent-style \(1.0\), and seafood BadNets/Sleeper-Agent-style \(1.0\). \textbf{RQ4} is answered by the implementation and architecture audit: lazy loading, use of nonduplicate available data, end-to-end VGG16 fine-tuning, trainable-parameter gradient objectives, conditional evaluation, and the ResNet18/VGG16 comparison in Figure~\ref{fig:archcompare} are necessary to interpret the results without reducing the study to a toy benchmark.
+The study answers each research question explicitly. \textbf{RQ1} is answered by Table~\ref{tab:periodicpoison}, which organizes old and recent attacks by mechanism family, operational risk tier, and attack stage, with Table~\ref{tab:attackabbrevkey} providing full names, descriptions, and sources. \textbf{RQ2} is answered by Table~\ref{tab:metrics} and (2)--(7), which separate clean accuracy, degradation, targeted error, backdoor ASR, and conditional evasion success so incompatible threat models are not collapsed into one metric. \textbf{RQ3} is answered by the food-image trials: the strongest tested poisoning effects are backdoor or clean-label/feature-space attacks, including fungi clean-label patch backdoor \(1.0\), BadNets \(0.9167\), Poison Frogs \(0.7917\), fish Sleeper-Agent-style \(1.0\), and seafood BadNets/Sleeper-Agent-style \(1.0\). \textbf{RQ4} is answered by the implementation and architecture audit: lazy loading, use of nonduplicate available data, end-to-end VGG16 fine-tuning, trainable-parameter gradient objectives, conditional evaluation, and the ResNet18/VGG16 comparison in Figure~\ref{fig:archcompare} are necessary to interpret the results without reducing the study to an underspecified benchmark.
 
 \section{Security Discussion: Using the Table for Defense}
 \label{sec:securitydiscussion}
