@@ -20,5 +20,5 @@ Extra implemented,Random Label Flipping,poisoning,scripts/fungi_attack_compariso
 Extra implemented,Targeted Label Flipping,poisoning,scripts/fungi_attack_comparison.py::targeted_label_flip,Targeted label flip,implemented
 Extra implemented,Clean-Label Patch Backdoor,poisoning,scripts/fungi_attack_comparison.py::clean_label_backdoor_dataset,Clean-label patch backdoor,implemented
 Implementation-upgrade,Food end-to-end transfer-learning baseline,reference,scripts/fungi_attack_comparison.py::TransferFungiModel,Clean baseline,implemented
-Implementation-upgrade,End-to-end ResNet18 fine-tuning,training,scripts/fungi_attack_comparison.py::train_model(freeze_features=False),Food-image end-to-end fine-tune,implemented
+Implementation-upgrade,End-to-end VGG16 fine-tuning,training,scripts/fungi_attack_comparison.py::train_model(freeze_features=False),Food-image end-to-end fine-tune,implemented
 Implementation-upgrade,PGD epsilon sweep,evaluation,scripts/fungi_attack_comparison.py::run_pgd_epsilon_sweep,*_attack_sweep.*,implemented

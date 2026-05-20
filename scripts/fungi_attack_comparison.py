@@ -29,7 +29,7 @@ import torch.nn.functional as F
 from PIL import Image, ImageOps
 from torch.utils.data import DataLoader, Dataset, TensorDataset
 from torchvision import models
-from torchvision.models import MobileNet_V3_Small_Weights, ResNet18_Weights
+from torchvision.models import MobileNet_V3_Small_Weights, ResNet18_Weights, VGG16_Weights
 
 try:  # Optional community-vetted robustness backend for FGSM/PGD.
     import torchattacks  # type: ignore
@@ -164,6 +164,11 @@ class TransferFungiModel(nn.Module):
             base = models.resnet18(weights=weights)
             self.feature_net = nn.Sequential(*list(base.children())[:-2])
             self.feature_dim = 512
+        elif model_name == "vgg16":
+            weights = VGG16_Weights.DEFAULT if pretrained else None
+            base = models.vgg16(weights=weights)
+            self.feature_net = base.features
+            self.feature_dim = 512
         else:
             raise ValueError(f"Unsupported model_name={model_name}")
 
@@ -208,7 +213,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--val-fraction", type=float, default=0.25)
     parser.add_argument("--image-size", type=int, default=160)
-    parser.add_argument("--model", choices=["mobilenet_v3_small", "resnet18"], default="resnet18")
+    parser.add_argument("--model", choices=["mobilenet_v3_small", "resnet18", "vgg16"], default="vgg16")
     parser.add_argument("--pretrained", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument(
         "--freeze-features",

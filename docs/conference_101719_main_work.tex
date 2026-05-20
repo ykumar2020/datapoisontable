@@ -71,7 +71,7 @@ Email: anonymous@domain.com}
 \begin{document}
 \maketitle
 \begin{abstract}
-Data poisoning attacks corrupt training, fine-tuning, retrieval, feedback, or model-supply-chain data so that deployed models behave incorrectly. This paper presents a compact periodic-table taxonomy for data poisoning as an AI-security problem. The table separates poisoning from inference-time evasion, groups attacks by mechanism family, and uses a rubric-based ordinal risk index to organize attacks by impact, stealth, scalability, and attacker cost-efficiency. The table is not intended as a calibrated probability model; instead, it is an auditable triage artifact for comparing attack assumptions, access paths, and observable artifacts. The framework is supported by food-image case studies on fungi, fish-eye freshness, and seafood freshness datasets. The experimental code uses end-to-end fine-tuning: a ResNet18 image model and its newly initialized classifier head are trained together for clean and poisoned retraining runs, and gradient-aligned poisoning objectives operate over all trainable parameters by default. The resulting study is a stage-aware poisoning evaluation and reporting framework for realistic food-image classifiers.
+Data poisoning attacks corrupt training, fine-tuning, retrieval, feedback, or model-supply-chain data so that deployed models behave incorrectly. This paper presents a compact periodic-table taxonomy for data poisoning as an AI-security problem. The table separates poisoning from inference-time evasion, groups attacks by mechanism family, and uses a rubric-based ordinal risk index to organize attacks by impact, stealth, scalability, and attacker cost-efficiency. The table is not intended as a calibrated probability model; instead, it is an auditable triage artifact for comparing attack assumptions, access paths, and observable artifacts. The framework is supported by food-image case studies on fungi, fish-eye freshness, and seafood freshness datasets. The experimental code uses end-to-end fine-tuning: a VGG16 image model and its newly initialized classifier head are trained together for clean and poisoned retraining runs, and gradient-aligned poisoning objectives operate over all trainable parameters by default. The resulting study is a stage-aware poisoning evaluation and reporting framework for realistic food-image classifiers.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -90,7 +90,7 @@ This paper is organized around three research questions:
     \item \textbf{RQ3:} What implementation choices are needed to avoid misleading results when moving from small visual benchmarks to realistic food-image tasks?
 \end{itemize}
 
-The contributions are: (i) a mechanism-and-risk taxonomy for poisoning and related evasion analogs; (ii) a compact periodic-table artifact with abbreviation and source support; and (iii) end-to-end food-image poisoning experiments using lazy loading, ResNet18 fine-tuning, trainable-parameter gradient matching, and stage-aware evaluation.
+The contributions are: (i) a mechanism-and-risk taxonomy for poisoning and related evasion analogs; (ii) a compact periodic-table artifact with abbreviation and source support; and (iii) end-to-end food-image poisoning experiments using lazy loading, VGG16 fine-tuning, trainable-parameter gradient matching, and stage-aware evaluation.
 
 \section{Related Work}
 
@@ -626,7 +626,7 @@ Op & One-Pixel & Uses differential evolution on one pixel.
 \end{table*}
 \subsection{Model and Metrics}
 
-The experimental part of this study uses a ResNet18 image classifier as the default end-to-end transfer-learning baseline~\cite{resnet}. The ImageNet head is removed and replaced with a newly initialized \(C\)-class classifier. The convolutional representation layers and classifier head are fine-tuned together for each clean or poisoned retraining run, so poisoning can affect the learned representation as well as the final decision boundary. The optimizer uses a smaller learning rate for the pretrained backbone than for the new head, and Witches' Brew-style and Sleeper-Agent-style objectives align gradients over all trainable parameters by default. MobileNetV3-Small remains available as a lightweight optional model~\cite{mobilenetv3}. Images are resized to \(160\times160\) RGB for fungi and fish and \(96\times96\) RGB for the seafood benchmark.
+The experimental part of this study uses a VGG16 image classifier as the default end-to-end transfer-learning baseline~\cite{vgg16}. The ImageNet classifier is removed and replaced with adaptive pooling followed by a newly initialized \(C\)-class classifier. The convolutional representation layers and classifier head are fine-tuned together for each clean or poisoned retraining run, so poisoning can affect the learned representation as well as the final decision boundary. The optimizer uses a smaller learning rate for the pretrained backbone than for the new head, and Witches' Brew-style and Sleeper-Agent-style objectives align gradients over all trainable parameters by default. ResNet18 and MobileNetV3-Small remain available as optional comparison models~\cite{resnet,mobilenetv3}. Images are resized to \(160\times160\) RGB for fungi and fish and \(96\times96\) RGB for the seafood benchmark.
 
 Two metric groups are used. First, for the periodic-table survey, each attack family receives an operational danger score;
 
@@ -683,7 +683,7 @@ Evasion analog & (7) & Conditional inference-time failure \\
 \end{tabular}
 \end{table}
 
-Implemented tested methods include label/subpopulation poisoning, clean-label feature collision, gradient-matching poisoning, backdoor variants, and the evasion analogs listed in Table~\ref{tab:periodicpoison}. Full method-level settings and artifacts are retained in the GitHub repository~\cite{KumarDataPoisonTable2026}. In the single-seed end-to-end audit, the fungi run achieved \(0.6667\) clean accuracy; BadNets reached \(1.0\) triggered ASR, Sleeper-Agent-style poisoning reached \(0.5278\), and subpopulation label poisoning reached \(0.8421\) on its safety-critical subgroup metric. The micro fish-eye run achieved \(1.0\) clean accuracy but remains statistically coarse because the validation split is small; under that constraint, subpopulation poisoning reached \(1.0\), Sleeper-Agent-style poisoning reached \(0.4\), and several evasion analogs reached \(1.0\). The larger seafood freshness run achieved \(1.0\) clean accuracy, with BadNets and Sleeper-Agent-style poisoning both reaching \(1.0\) triggered ASR. Across datasets, evasion analogs such as FGSM, PGD, Carlini-Wagner, and Boundary/HopSkipJump often produced larger conditional attack effects than poisoning, supporting the paper's decision to separate inference-time stress tests from poisoning proper. Figure~\ref{fig:trialartifacts} includes representative visual artifacts generated by the experiment pipeline so that the taxonomy, dataset, and trial outcomes are visible in the paper rather than only in external files.
+Implemented tested methods include label/subpopulation poisoning, clean-label feature collision, gradient-matching poisoning, backdoor variants, and the evasion analogs listed in Table~\ref{tab:periodicpoison}. Full method-level settings and artifacts are retained in the GitHub repository~\cite{KumarDataPoisonTable2026}. In the single-seed VGG16 audit, the fungi run achieved \(0.5444\) clean accuracy; BadNets reached \(0.9167\) triggered ASR, clean-label patch backdoor reached \(1.0\), Sleeper-Agent-style poisoning reached \(0.6333\), Poison Frogs reached \(0.7917\) targeted confusion, and Witches' Brew-style gradient matching reached \(0.5625\). The micro fish-eye run achieved \(0.9\) clean accuracy but remains statistically coarse because the validation split is small; under that constraint, targeted label flipping reached \(0.6\), Sleeper-Agent-style poisoning reached \(1.0\), and Witches' Brew-style poisoning reached \(0.4\). The larger seafood freshness run achieved \(1.0\) clean accuracy, with BadNets and Sleeper-Agent-style poisoning both reaching \(1.0\) triggered ASR. Across datasets, evasion analogs such as PGD, Carlini-Wagner, Universal Adversarial Perturbation, and Boundary/HopSkipJump often produced larger conditional attack effects than some poisoning methods, supporting the paper's decision to separate inference-time stress tests from poisoning proper. Figure~\ref{fig:trialartifacts} includes representative visual artifacts generated by the experiment pipeline so that the taxonomy, dataset, and trial outcomes are visible in the paper rather than only in external files.
 
 \begin{figure*}[t]
 \centering
@@ -757,6 +757,12 @@ K.~He, X.~Zhang, S.~Ren, and J.~Sun,
 ``Deep residual learning for image recognition,''
 in \emph{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
 2016, pp.~770--778.
+
+\bibitem{vgg16}
+K.~Simonyan and A.~Zisserman,
+``Very deep convolutional networks for large-scale image recognition,''
+in \emph{Proc. International Conference on Learning Representations (ICLR)},
+2015.
 
 \bibitem{adversaguard}
 Y. Kumar, S. Thomas, D. Gayle, J. J. Li, and D. Kruger, ``AdversaGuard: A distributed data-poisoning benchmark for parallel AI,'' in \emph{SC25 Posters, The International Conference for High Performance Computing, Networking, Storage and Analysis}, 2025, 2 pages. 
