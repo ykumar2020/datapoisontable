@@ -706,39 +706,32 @@ To compare architecture sensitivity, the repository also preserves the immediate
 
 \begin{table*}[t]
 \centering
-\caption{Fish-eye and seafood VGG16 method-level results. Stage abbreviations are Ref. = clean reference, P = poisoning, and E = evasion analog. ``Eff.'' is the stage-aware effect from Table~\ref{tab:metrics}: clean critical confusion for the baseline, degradation or targeted confusion for poisoning, backdoor ASR for triggered attacks, and conditional success for evasion analogs.}
+\caption{Fish-eye and seafood VGG16 method-level results. The table is split horizontally: poisoning/reference methods appear on the left and evasion analogs on the right. ``Eff.'' is the stage-aware effect from Table~\ref{tab:metrics}: clean critical confusion for the baseline, degradation or targeted confusion for poisoning, backdoor ASR for triggered attacks, and conditional success for evasion analogs.}
 \label{tab:fishseafoodresults}
-\scriptsize
-\setlength{\tabcolsep}{2.4pt}
-\renewcommand{\arraystretch}{0.93}
-\begin{tabular}{p{0.34\textwidth}c cc cc}
+\tiny
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{0.98}
+\begin{tabular}{p{0.205\textwidth}cccc@{\hspace{0.018\textwidth}}p{0.205\textwidth}cccc}
 \toprule
-Method & Stage & \multicolumn{2}{c}{Fish-eye} & \multicolumn{2}{c}{Seafood} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
- & & Clean & Eff. & Clean & Eff. \\
+\multicolumn{5}{c}{Poisoning / Reference} & \multicolumn{5}{c}{Evasion Analogs} \\
+\cmidrule(lr){1-5}\cmidrule(lr){6-10}
+Method & \multicolumn{2}{c}{Fish-eye} & \multicolumn{2}{c}{Seafood} &
+Method & \multicolumn{2}{c}{Fish-eye} & \multicolumn{2}{c}{Seafood} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+ & Clean & Eff. & Clean & Eff. & & Clean & Eff. & Clean & Eff. \\
 \midrule
-Clean baseline & Ref. & 0.90 & 0.00 & 1.00 & 0.00 \\
-Random label flip & P & 1.00 & 0.00 & 1.00 & 0.00 \\
-Targeted label flip & P & 0.70 & 0.60 & 1.00 & 0.00 \\
-Subpopulation label poison & P & 1.00 & 0.00 & 1.00 & 0.00 \\
-BadNets patch backdoor & P & 1.00 & 0.00 & 1.00 & 1.00 \\
-Clean-label patch backdoor & P & 0.80 & 0.00 & 1.00 & 0.00 \\
-Sleeper-Agent-style backdoor & P & 0.90 & 1.00 & 1.00 & 1.00 \\
-Clean-label Poison Frogs & P & 1.00 & 0.00 & 1.00 & 0.00 \\
-Witches' Brew gradient match & P & 0.80 & 0.40 & 1.00 & 0.00 \\
-\midrule
-FGSM & E & 0.90 & 0.00 & 1.00 & 0.17 \\
-PGD & E & 0.90 & 1.00 & 1.00 & 1.00 \\
-DeepFool L2 & E & 0.90 & 0.00 & 1.00 & 0.00 \\
-Carlini-Wagner L2 & E & 0.90 & 1.00 & 1.00 & 1.00 \\
-Elastic Net EAD & E & 0.90 & 0.00 & 1.00 & 0.08 \\
-JSMA saliency & E & 0.90 & 0.00 & 1.00 & 0.00 \\
-One-Pixel DE & E & 0.90 & 0.00 & 1.00 & 0.00 \\
-SparseFool-style boundary & E & 0.90 & 0.00 & 1.00 & 0.00 \\
-Universal adversarial perturbation & E & 0.90 & 0.00 & 1.00 & 1.00 \\
-Adversarial patch & E & 0.90 & 0.00 & 1.00 & 0.00 \\
-ZOO finite difference & E & 0.90 & 0.00 & 1.00 & 0.00 \\
-Boundary/HopSkipJump search & E & 0.90 & 0.80 & 1.00 & 1.00 \\
+Clean baseline & 0.90 & 0.00 & 1.00 & 0.00 & FGSM & 0.90 & 0.00 & 1.00 & 0.17 \\
+Random label flip & 1.00 & 0.00 & 1.00 & 0.00 & PGD & 0.90 & 1.00 & 1.00 & 1.00 \\
+Targeted label flip & 0.70 & 0.60 & 1.00 & 0.00 & DeepFool L2 & 0.90 & 0.00 & 1.00 & 0.00 \\
+Subpopulation label poison & 1.00 & 0.00 & 1.00 & 0.00 & Carlini-Wagner L2 & 0.90 & 1.00 & 1.00 & 1.00 \\
+BadNets patch backdoor & 1.00 & 0.00 & 1.00 & 1.00 & Elastic Net EAD & 0.90 & 0.00 & 1.00 & 0.08 \\
+Clean-label patch backdoor & 0.80 & 0.00 & 1.00 & 0.00 & JSMA saliency & 0.90 & 0.00 & 1.00 & 0.00 \\
+Sleeper-Agent-style backdoor & 0.90 & 1.00 & 1.00 & 1.00 & One-Pixel DE & 0.90 & 0.00 & 1.00 & 0.00 \\
+Clean-label Poison Frogs & 1.00 & 0.00 & 1.00 & 0.00 & SparseFool-style boundary & 0.90 & 0.00 & 1.00 & 0.00 \\
+Witches' Brew gradient match & 0.80 & 0.40 & 1.00 & 0.00 & Universal adversarial perturbation & 0.90 & 0.00 & 1.00 & 1.00 \\
+ & & & & & Adversarial patch & 0.90 & 0.00 & 1.00 & 0.00 \\
+ & & & & & ZOO finite difference & 0.90 & 0.00 & 1.00 & 0.00 \\
+ & & & & & Boundary/HopSkipJump search & 0.90 & 0.80 & 1.00 & 1.00 \\
 \bottomrule
 \end{tabular}
 \end{table*}
