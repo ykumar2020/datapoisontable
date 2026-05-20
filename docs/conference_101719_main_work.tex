@@ -95,7 +95,7 @@ The contributions are: (i) a mechanism-and-risk taxonomy for poisoning; (ii) a c
 
 \section{Related Work}
 
-Prior work falls into three poisoning groups. First, classical poisoning formalized training-set attacks for Support vector machines (SVMs) and other learners through bilevel or machine-teaching objectives~\cite{biggio2012,mei2015}. Second, backdoor and clean-label work introduced hidden triggers, feature collision, and gradient-matching poisons, including BadNets, targeted backdoors, Poison Frogs, and Witches' Brew~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew}. Third, modern AI pipelines expand the poisoning surface to web-scale training sets, retrieval-augmented generation (RAG) corpora, generative models, synthetic data, code models, vision-language models (VLMs), federated learning, healthcare AI, graph learning, and preference/alignment data~\cite{webscale,poisonedrag,nightshade,lin2026lcm,liang2025via,guo2026cbv,yao2025toxictextclip,nowroozi2026vaguegan,abtahi2025healthcare,he2026devil,li2025backdoorllm}. Recent distributed, transfer, energy, split-learning, LoRA, and safety-efficacy studies motivate starred entries that are included as literature-supported attacks even when not evaluated empirically~\cite{sievers2026energy,granziol2026safety,draganov2026phantom,liu2026ppoison,dong2026gap}.
+Prior work falls into three poisoning groups. First, classical poisoning formalized training-set attacks for Support vector machines (SVMs) and other learners through bilevel or machine-teaching objectives~\cite{biggio2012,mei2015}. Second, backdoor and clean-label work introduced hidden triggers, feature collision, meta-learning, gradient-matching poisons, and stealthier natural or frequency-domain triggers, including BadNets, targeted backdoors, Poison Frogs, Witches' Brew, MetaPoison, Refool, and SIG~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew,metapoison2020,refool2020,sig2019}. Third, modern AI pipelines expand the poisoning surface to web-scale training sets, retrieval-augmented generation (RAG) corpora, generative models, synthetic data, code models, model hubs, indirect prompt-injection data, vision-language models (VLMs), federated learning, healthcare AI, graph learning, and preference/alignment data~\cite{webscale,poisonedrag,nightshade,modelhub2024,indirectprompt2023,lin2026lcm,liang2025via,guo2026cbv,yao2025toxictextclip,nowroozi2026vaguegan,abtahi2025healthcare,kgpoison2019,he2026devil,li2025backdoorllm}. Recent distributed, transfer, energy, split-learning, LoRA, sybil, Byzantine-robustness-bypass, RLAIF, chain-of-thought, and safety-efficacy studies motivate starred entries that are included as literature-supported attacks even when not evaluated empirically~\cite{sievers2026energy,granziol2026safety,draganov2026phantom,liu2026ppoison,dong2026gap,sybilfl2020,alie2019,rlaif2023,badthink2026}.
 
 Inference-time evasion is related adversarial-machine-learning work, but it is outside the scope of the proposed poisoning table because its causal intervention is different: evasion perturbs test inputs after training, whereas poisoning corrupts data before or during learning, retrieval construction, feedback collection, or model distribution~\cite{goodfellow2014,madry2017}. Evasion methods are therefore discussed only as a boundary condition and are not included in the taxonomy or empirical comparisons.
 The present work differs by organizing attacks in one visual taxonomy that shows the mechanism family, operational risk level, and attack stage. Table~\ref{tab:periodicpoison} groups attacks by mechanism family and operational risk, while Table~\ref{tab:attackabbrevkey} expands abbreviations and marks literature-only entries with an asterisk. The food-image experiments are motivated by the prior AdversaGuard benchmark and extend its distributed/food-safety framing into a compact taxonomy plus executable end-to-end evaluation~\cite{adversaguard}.
@@ -271,14 +271,16 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPR{1}{0}{Cp*}{Curriculum}
 \DPR{1}{-1}{So*}{Sonic}
 \DPR{1}{-2}{Sm*}{DP-SMCS}
-\DPO{1}{-3}{Mi*}{MIP poison}
-\DPO{1}{-4}{Ops*}{OPS robot}
-\DPO{1}{-5}{Cy*}{Cyber poison}
-\DPO{1}{-6}{Qml*}{QML poison}
-\DPG{1}{-7}{Svm*}{SVM poison}
-\DPG{1}{-8}{RgN*}{Regression}
+\DPR{1}{-3}{Mp*}{MetaPoison}
+\DPO{1}{-4}{Mi*}{MIP poison}
+\DPO{1}{-5}{Ops*}{OPS robot}
+\DPO{1}{-6}{Cy*}{Cyber poison}
+\DPO{1}{-7}{Qml*}{QML poison}
+\DPG{1}{-8}{Svm*}{SVM poison}
+\DPG{1}{-9}{RgN*}{Regression}
 
 % III. Gradient
+\DPR{2}{3}{Gm*}{Grad match}
 \DPR{2}{2}{Wb}{Witches Brew}
 \DPR{2}{1}{Tr*}{Traffic ST}
 \DPO{2}{0}{Bc*}{BCI EEG}
@@ -293,6 +295,9 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPR{3}{-2}{Ip*}{Input-aware}
 \DPR{3}{-3}{Nl*}{NLP trigger}
 \DPR{3}{-4}{Sb*}{SNN backdoor}
+\DPR{3}{-5}{Rf*}{Refool}
+\DPR{3}{-6}{Sig*}{SIG}
+\DPR{3}{-7}{Ab*}{Adaptive BD}
 
 % V. Distributed
 \DPB{4}{4}{Fl*}{Fed replace}
@@ -305,40 +310,49 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPR{4}{-3}{Gpf*}{GAN-FL poison}
 \DPR{4}{-4}{Gap*}{LoRA GAP}
 \DPR{4}{-5}{Dmp*}{DMPA}
-\DPO{4}{-6}{Dlp*}{Decentral LP}
+\DPR{4}{-6}{Sy*}{Sybil}
+\DPR{4}{-7}{Br*}{Byz bypass}
+\DPO{4}{-8}{Dlp*}{Decentral LP}
 
 % VI. Supply
 \DPB{5}{4}{Ss*}{Split-view}
-\DPB{5}{3}{Fr*}{Frontrun web}
-\DPB{5}{2}{Pt*}{Phantom transfer}
-\DPR{5}{1}{Tp*}{TrojanPuzzle}
-\DPR{5}{0}{Cv*}{COVERT}
-\DPR{5}{-1}{Pc*}{PCI train}
-\DPR{5}{-2}{Ont*}{Ontology}
-\DPO{5}{-3}{Hc*}{Healthcare}
-\DPO{5}{-4}{Sdn*}{SDN-IoT}
+\DPB{5}{3}{Mh*}{Model hub}
+\DPB{5}{2}{Fr*}{Frontrun web}
+\DPB{5}{1}{Pt*}{Phantom transfer}
+\DPR{5}{0}{Tp*}{TrojanPuzzle}
+\DPR{5}{-1}{Cv*}{COVERT}
+\DPR{5}{-2}{Pi*}{Indirect prompt}
+\DPR{5}{-3}{Pc*}{PCI train}
+\DPR{5}{-4}{Ont*}{Ontology}
+\DPO{5}{-5}{Hc*}{Healthcare}
+\DPO{5}{-6}{Sdn*}{SDN-IoT}
 
 % VII. Retrieval/RAG
 \DPB{6}{4}{Sd*}{Single-doc RAG}
 \DPB{6}{3}{Rg*}{RAG poison}
-\DPR{6}{2}{Gg*}{Gradient RAG}
+\DPB{6}{2}{Ep*}{Embedding poison}
+\DPR{6}{1}{Gg*}{Gradient RAG}
+\DPR{6}{0}{Kg*}{KG poison}
 
 % VIII. Generative
 \DPB{7}{4}{Ns*}{Nightshade}
 \DPB{7}{3}{Via*}{VIA synth}
 \DPB{7}{2}{Cbv*}{CBV VLM BD}
-\DPB{7}{1}{Ttc*}{ToxicTextCLIP}
-\DPR{7}{0}{Td*}{TrojDiff}
-\DPO{7}{-1}{Gd*}{Glaze cloak}
-\DPO{7}{-2}{Wm*}{Watermark}
+\DPB{7}{1}{Mm*}{Multimodal inj.}
+\DPB{7}{0}{Ttc*}{ToxicTextCLIP}
+\DPR{7}{-1}{Td*}{TrojDiff}
+\DPO{7}{-2}{Gd*}{Glaze cloak}
+\DPO{7}{-3}{Wm*}{Watermark}
 
 % IX. Preference/RLHF
+\DPB{8}{3}{Ct*}{CoT poison}
 \DPR{8}{2}{Bv*}{Best-of-Venom}
 \DPR{8}{1}{Rl*}{RLHF backdoor}
 \DPR{8}{0}{Bt*}{BadThink}
 \DPR{8}{-1}{Bllm*}{BackdoorLLM}
 \DPO{8}{-2}{Dp*}{DPO poison}
 \DPO{8}{-3}{Rp*}{Reward poison}
+\DPR{8}{-4}{Af*}{RLAIF poison}
 
 % ------------------------------------------------------------
 % Risk legend
@@ -489,6 +503,27 @@ Dp* & Direct-preference-optimization poisoning & Corrupts direct-preference-opti
 & Wm* & Watermark poisoning & Watermarks poison generators or poisoned datasets. \\
 
 Rp* & Reward poisoning & Corrupts reward labels or reward model training.
+& Mp* & MetaPoison & Uses meta-learning to craft poisons that transfer across future training settings. \\
+
+Gm* & Gradient matching & Aligns poison-set gradients with a target-gradient objective.
+& Rf* & Refool & Uses natural-looking reflection patterns as stealth backdoor triggers. \\
+
+Sig* & Sinusoidal signal backdoor & Embeds a subtle frequency-domain signal without label poisoning.
+& Ab* & Adaptive backdoor & Varies or distributes trigger behavior to bypass common defenses. \\
+
+Sy* & Sybil poisoning & Amplifies malicious federated updates through fake clients.
+& Br* & Byzantine-robustness bypass & Crafts updates that robust aggregators select or fail to reject. \\
+
+Mh* & Model hub poisoning & Publishes poisoned checkpoints or model code through shared hubs.
+& Pi* & Indirect prompt injection & Places malicious instructions in external content later retrieved or crawled. \\
+
+Ep* & Embedding-space poisoning & Injects documents that collide with target queries in vector space.
+& Kg* & Knowledge-graph poisoning & Adds or deletes graph facts to corrupt graph-based retrieval or reasoning. \\
+
+Af* & AI-feedback poisoning & Corrupts model-generated preference or critique data used for RLAIF.
+& Ct* & Chain-of-thought poisoning & Teaches malicious reasoning traces while preserving plausible answers. \\
+
+Mm* & Multimodal injection & Hides cross-modal triggers or instructions in image-text/audio-text data.
 & & & \\
 
 \bottomrule
@@ -808,6 +843,56 @@ X. Yao, H. Zhao, Y. Chen, J. Guo, K. Huang, and M. Zhao, ``ToxicTextCLIP: Text-b
 
 \bibitem{dong2026gap}
 Y.~Dong, M.~Xu, Q.~Hu, Y.~Xiao, Q.~Luo, Y.~Zhang, Y.~Zhang, and X.~Cheng, ``Low rank comes with low security: Gradient Assembly Poisoning attacks against distributed LoRA-based LLM systems,'' arXiv preprint arXiv:2601.00566, 2026. 
+
+\bibitem{metapoison2020}
+W.~R.~Huang, J.~Geiping, L.~Fowl, G.~Taylor, and T.~Goldstein,
+``MetaPoison: Practical general-purpose clean-label data poisoning,''
+in \emph{Advances in Neural Information Processing Systems}, vol.~33, 2020.
+
+\bibitem{refool2020}
+Y.~Liu, X.~Ma, J.~Bailey, and F.~Lu,
+``Reflection backdoor: A natural backdoor attack on deep neural networks,''
+in \emph{Proc. European Conference on Computer Vision (ECCV)}, 2020.
+
+\bibitem{sig2019}
+M.~Barni, K.~Kallas, and B.~Tondi,
+``A new backdoor attack in CNNs by training set corruption without label poisoning,''
+in \emph{Proc. IEEE International Conference on Image Processing (ICIP)}, 2019.
+
+\bibitem{modelhub2024}
+J.~Zhao, S.~Wang, Y.~Zhao, X.~Hou, K.~Wang, P.~Gao, Y.~Zhang, C.~Wei, and H.~Wang,
+``Models are codes: Towards measuring malicious code poisoning attacks on pre-trained model hubs,''
+arXiv preprint arXiv:2409.09368, 2024.
+
+\bibitem{indirectprompt2023}
+K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, and M.~Fritz,
+``Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,''
+arXiv preprint arXiv:2302.12173, 2023.
+
+\bibitem{kgpoison2019}
+H.~Zhang, T.~Zheng, J.~Gao, C.~Miao, L.~Su, Y.~Li, and K.~Ren,
+``Data poisoning attack against knowledge graph embedding,''
+in \emph{Proc. International Joint Conference on Artificial Intelligence (IJCAI)}, 2019, pp.~4853--4859.
+
+\bibitem{sybilfl2020}
+C.~Fung, C.~J.~M.~Yoon, and I.~Beschastnikh,
+``Mitigating sybils in federated learning poisoning,''
+arXiv preprint arXiv:1808.04866, 2020.
+
+\bibitem{alie2019}
+G.~Baruch, M.~Baruch, and Y.~Goldberg,
+``A little is enough: Circumventing defenses for distributed learning,''
+in \emph{Advances in Neural Information Processing Systems}, vol.~32, 2019.
+
+\bibitem{rlaif2023}
+H.~Lee, S.~Phatale, H.~Mansoor, K.~Lu, T.~Mesnard, C.~Bishop, V.~Carbune, and A.~Rastogi,
+``RLAIF: Scaling reinforcement learning from human feedback with AI feedback,''
+arXiv preprint arXiv:2309.00267, 2023.
+
+\bibitem{badthink2026}
+S.~Liu, R.~Li, L.~Yu, L.~Zhang, Z.~Liu, and G.~Jin,
+``BadThink: Triggered overthinking attacks on chain-of-thought reasoning in large language models,''
+in \emph{Proc. AAAI Conference on Artificial Intelligence}, 2026.
 
 %\bibitem{ghosh2025qml}
 %A.~Ghosh, S.~Kundu, and S.~Ghosh, ``Adversarial threats in quantum machine learning: A survey of attacks and defenses,'' arXiv preprint arXiv:2506.21842, 2025. [Online]. Available: \url{https://arxiv.org/abs/2506.21842}.
