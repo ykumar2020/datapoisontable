@@ -71,7 +71,7 @@ Email: anonymous@domain.com}
 \begin{document}
 \maketitle
 \begin{abstract}
-Data poisoning attacks corrupt training, fine-tuning, retrieval, feedback, or model-supply-chain data so that deployed models behave incorrectly. This paper presents a compact periodic-table taxonomy for data poisoning as an AI-security problem. The table separates poisoning from inference-time evasion, groups attacks by mechanism family, and uses a rubric-based ordinal risk index to organize attacks by impact, stealth, scalability, and attacker cost-efficiency. The table is not intended as a calibrated probability model; instead, it is an auditable triage artifact for comparing attack assumptions, access paths, and observable artifacts. The framework is supported by food-image case studies on fungi, fish-eye freshness, and seafood freshness datasets. The experimental code uses end-to-end fine-tuning: a VGG16 image model and its newly initialized classifier head are trained together for clean and poisoned retraining runs, and gradient-aligned poisoning objectives operate over all trainable parameters by default. The resulting study is a stage-aware poisoning evaluation and reporting framework for realistic food-image classifiers.
+Data poisoning attacks corrupt training, fine-tuning, retrieval, feedback, or model-supply-chain data so that deployed models behave incorrectly. This paper presents a compact periodic-table taxonomy for data poisoning as an AI-security problem. The table groups poisoning attacks by mechanism family and uses a rubric-based ordinal risk index to organize attacks by impact, stealth, scalability, and attacker cost-efficiency. The table is not intended as a calibrated probability model; instead, it is an auditable triage artifact for comparing attack assumptions, access paths, and observable artifacts. The framework is supported by food-image case studies on fungi, fish-eye freshness, and seafood freshness datasets. The experimental code uses end-to-end fine-tuning: a VGG16 image model and its newly initialized classifier head are trained together for clean and poisoned retraining runs, and gradient-aligned poisoning objectives operate over all trainable parameters by default. The resulting study is a poisoning-focused evaluation and reporting framework for realistic food-image classifiers.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -81,67 +81,30 @@ Data Poisoning, Adversarial Machine Learning, AI Security, Threat Taxonomy, Back
 \label{sec:introduction}
 
 Machine learning (ML) systems increasingly depend on data that is scraped, labeled, filtered, retrieved, fine-tuned, or reused across organizations. These data pipelines create a cybersecurity attack surface: an adversary can manipulate training data, retrieval context, alignment feedback, federated updates, or model-supply-chain artifacts without changing the model code itself~\cite{mirlekar2026cyber}. This paper organizes that landscape into a compact risk-by-mechanism periodic table for AI security reporting.
-The central distinction is the attack stage. Data poisoning modifies data before or during training, fine-tuning, retrieval construction, feedback collection, or model distribution. Evasion modifies clean inputs at inference time. Evasion methods such as FGSM, PGD, DeepFool, Carlini-Wagner, JSMA, ZOO, Boundary/HopSkipJump, SparseFool, One-Pixel, UAP, and Adversarial Patch are therefore treated as related analogs, not data poisoning, unless their generated examples are later fed back into training, adaptation, or retrieval-corpus construction~\cite{goodfellow2014,madry2017,deepfool,cw,jsma,zoo,boundaryattack,hopskipjump,sparsefool,onepixel,uap,adversarialpatch}.
+The central distinction is the attack stage. Data poisoning modifies data before or during training, fine-tuning, retrieval construction, feedback collection, or model distribution. The paper therefore focuses on attacks whose causal mechanism is corrupted data ingestion rather than inference-time perturbation of otherwise clean inputs.
 
 This paper is organized around four research questions:
 \begin{itemize}
-    \item \textbf{RQ1:} Can data poisoning and related adversarial methods be organized in a compact table that makes mechanism family, attack stage, and operational danger visible at a glance?
-    \item \textbf{RQ2:} Which metric definitions are needed to compare poisoning, backdoor, and evasion-analog results without mixing incompatible threat models?
+    \item \textbf{RQ1:} Can data poisoning attacks be organized in a compact table that makes mechanism family, attack stage, and operational danger visible at a glance?
+    \item \textbf{RQ2:} Which metric definitions are needed to compare poisoning, clean-label, and backdoor results without mixing incompatible threat models?
     \item \textbf{RQ3:} On food-related image data, which implemented poisoning families create the largest safety-critical targeted failures under those stage-aware metrics?
-    \item \textbf{RQ4:} How sensitive are the empirical conclusions to realistic implementation choices such as lazy loading, end-to-end fine-tuning, conditional evaluation, dataset size, and model architecture?
+    \item \textbf{RQ4:} How sensitive are the empirical conclusions to realistic implementation choices such as lazy loading, end-to-end fine-tuning, dataset size, and model architecture?
 \end{itemize}
 
-The contributions are: (i) a mechanism-and-risk taxonomy for poisoning and related evasion analogs; (ii) a compact periodic-table artifact with abbreviation and source support; (iii) stage-aware metric definitions for poisoning, backdoor, and evasion-analog evaluation; and (iv) end-to-end food-image poisoning experiments using lazy loading, VGG16 fine-tuning, trainable-parameter gradient matching, conditional evaluation, and architecture comparison.
+The contributions are: (i) a mechanism-and-risk taxonomy for poisoning; (ii) a compact periodic-table artifact with abbreviation and source support; (iii) stage-aware metric definitions for poisoning, clean-label, and backdoor evaluation; and (iv) end-to-end food-image poisoning experiments using lazy loading, VGG16 fine-tuning, trainable-parameter gradient matching, and architecture comparison.
 
 \section{Related Work}
 
-Prior work falls into four groups. First, classical poisoning formalized training-set attacks for Support vector machines (SVMs) and other learners through bilevel or machine-teaching objectives~\cite{biggio2012,mei2015}. Second, backdoor and clean-label work introduced hidden triggers, feature collision, and gradient-matching poisons, including BadNets, targeted backdoors, Poison Frogs, and Witches' Brew~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew}. Third, modern AI pipelines expand the poisoning surface to web-scale training sets, retrieval-augmented generation (RAG) corpora, generative models, synthetic data, code models, vision-language models (VLMs), federated learning, healthcare AI, graph learning, and preference/alignment data~\cite{webscale,poisonedrag,nightshade,lin2026lcm,liang2025via,guo2026cbv,yao2025toxictextclip,nowroozi2026vaguegan,abtahi2025healthcare,he2026devil,li2025backdoorllm}. Recent distributed, transfer, energy, split-learning, LoRA, and safety-efficacy studies motivate starred entries that are included as literature-supported attacks even when not evaluated empirically~\cite{sievers2026energy,granziol2026safety,draganov2026phantom,liu2026ppoison,dong2026gap}. Fourth, evasion research provides useful inference-time stress tests, but these methods are separated from poisoning because they perturb test inputs rather than training data~\cite{goodfellow2014,madry2017,deepfool,cw,onepixel,uap,ead,zoo,boundaryattack,hopskipjump,adversarialpatch,sparsefool}.
+Prior work falls into three poisoning groups. First, classical poisoning formalized training-set attacks for Support vector machines (SVMs) and other learners through bilevel or machine-teaching objectives~\cite{biggio2012,mei2015}. Second, backdoor and clean-label work introduced hidden triggers, feature collision, and gradient-matching poisons, including BadNets, targeted backdoors, Poison Frogs, and Witches' Brew~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew}. Third, modern AI pipelines expand the poisoning surface to web-scale training sets, retrieval-augmented generation (RAG) corpora, generative models, synthetic data, code models, vision-language models (VLMs), federated learning, healthcare AI, graph learning, and preference/alignment data~\cite{webscale,poisonedrag,nightshade,lin2026lcm,liang2025via,guo2026cbv,yao2025toxictextclip,nowroozi2026vaguegan,abtahi2025healthcare,he2026devil,li2025backdoorllm}. Recent distributed, transfer, energy, split-learning, LoRA, and safety-efficacy studies motivate starred entries that are included as literature-supported attacks even when not evaluated empirically~\cite{sievers2026energy,granziol2026safety,draganov2026phantom,liu2026ppoison,dong2026gap}.
+
+Inference-time evasion is related adversarial-machine-learning work, but it is outside the scope of the proposed poisoning table because its causal intervention is different: evasion perturbs test inputs after training, whereas poisoning corrupts data before or during learning, retrieval construction, feedback collection, or model distribution~\cite{goodfellow2014,madry2017}. Evasion methods are therefore discussed only as a boundary condition and are not included in the taxonomy or empirical comparisons.
 The present work differs by organizing attacks in one visual taxonomy that shows the mechanism family, operational risk level, and attack stage. Table~\ref{tab:periodicpoison} groups attacks by mechanism family and operational risk, while Table~\ref{tab:attackabbrevkey} expands abbreviations and marks literature-only entries with an asterisk. The food-image experiments are motivated by the prior AdversaGuard benchmark and extend its distributed/food-safety framing into a compact taxonomy plus executable end-to-end evaluation~\cite{adversaguard}.
-
-%\begin{table*}[t]
-%\centering
-%\caption{Comparison with related taxonomies and benchmark framings.}
-%\label{tab:taxcomparison}
-%\small
-%\setlength{\tabcolsep}{3pt}
-%\renewcommand{\arraystretch}{0.92}
-%\begin{tabular}{p{0.18\textwidth}p{0.23\textwidth}p{0.25\textwidth}p{0.27\textwidth}}
-%\toprule
-%Prior framing & Main organizing axis & Strength & Gap addressed in this paper \\
-%\midrule
-%Classical poisoning~\cite{biggio2012,mei2015} 
-%& Learner-specific bilevel perturbation 
-%& Rigorous training-time attack objectives 
-%& Does not cover modern retrieval, supply-chain, generative, preference, or evasion-separation issues \\
-
-%Backdoor and clean-label attacks~\cite{badnets,targetedbackdoor,poisonfrogs,witchesbrew} 
-%& Trigger behavior, feature collision, gradient alignment 
-%& Strong targeted-poisoning and clean-test evaluation tools 
-%& Usually studied as separate families rather than one mechanism-risk map \\
-
-%AdversaGuard~\cite{adversaguard} 
-%& Distributed benchmarking and food-domain safety 
-%& Motivates the food-image and parallel-AI direction 
-%& Does not provide the periodic-table taxonomy or full poisoning/evasion separation \\
-
-%Evasion taxonomies~\cite{deepfool,cw,hopskipjump} 
-%& Norm, query access, sparsity, transferability 
-%& Useful inference-time robustness stress tests 
-%& Evasion is not data poisoning unless examples are reused during training/adaptation \\
-
-%\textbf{Our study} 
-%& Risk tier, mechanism family, and attack stage 
-%& Connects taxonomy, implementation coverage, visual audit, and stage-aware metrics 
-%& Focuses empirically on food-image experiments while mapping broader AI-security attack surfaces %\\
-%\bottomrule
-%\end{tabular}
-%\end{table*}
 
 \section{Methodology}
 
 The system is analyzed from the point of view of both the attacker (red team) and the defender (blue team). The defender trains or fine-tunes an image classifier and evaluates it with clean validation data plus attack-specific tests. For the executable experiments, the defender uses fungi, fish-eye, or seafood freshness images; for the taxonomy, the same threat-model language extends to retrieval corpora, web data, preference data, federated updates, and supply-chain checkpoints.
 
-The poisoning attacker can corrupt a bounded fraction of data before or during learning. Depending on the attack family, the corruption may change labels, inject new samples, alter images inside an \(L_\infty\) or structural constraint, insert triggers, bias a subgroup, submit federated updates, poison retrieval documents, or influence preference/alignment examples. Optimization-based and gradient-based attacks assume white-box or surrogate-model access during poison construction. Backdoor and supply attacks assume data-injection access but not arbitrary control of the final training code. Evasion analogs assume test-time query or white-box access to the trained model; they are reported as stress tests and are not counted as poisoning unless adversarial inputs are later incorporated into training or adaptation data.
+The poisoning attacker can corrupt a bounded fraction of data before or during learning. Depending on the attack family, the corruption may change labels, inject new samples, alter images inside an \(L_\infty\) or structural constraint, insert triggers, bias a subgroup, submit federated updates, poison retrieval documents, or influence preference/alignment examples. Optimization-based and gradient-based attacks assume white-box or surrogate-model access during poison construction. Backdoor and supply attacks assume data-injection access but not arbitrary control of the final training code.
 The attacker's goals are safety-critical targeted failure, triggered control, or availability degradation. In the food-image experiments, the safety-critical targeted direction is poisonous fungi or non-fresh fish/seafood being predicted as edible/fresh. Attack success is constrained by a small poison budget, clean-label requirements when applicable, image-range clipping, and the requirement that clean validation accuracy remain interpretable. The experiments of this study do not attack production systems, private datasets, deployed APIs, or physical-world sensors.
 
 
@@ -165,6 +128,7 @@ Figure~\ref{fig:samples} demonstrates a sample of the fungi dataset.
 
 
 Table~\ref{tab:periodicpoison} encodes attack stage, mechanism family, and operational risk in a single visual artifact.
+The phrase ``periodic table'' is used as a compact visual metaphor, not as a claim that attacks obey chemical-like periodic laws. Rows and columns are defined only by the stated risk rubric and mechanism families, making the artifact a structured index for defense planning rather than a natural taxonomy.
 Let \(D=\{(x_i,y_i)\}_{i=1}^{n}\) be a clean training set and let \(\theta^\star(D)\) be the model trained by empirical-risk minimization. Poisoning replaces \(D\) with \(D'=D_{\mathrm{clean}}\cup D_{\mathrm{poison}}\), with the general objective
 \begin{equation}
 \begin{aligned}
@@ -177,7 +141,7 @@ Let \(D=\{(x_i,y_i)\}_{i=1}^{n}\) be a clean training set and let \(\theta^\star
 \end{equation}
 where \(\mathcal{A}\) is the attacker's objective and \(\mathcal{C}\) encodes access and budget constraints.
 
-The mechanism columns are minimal/structural (M), optimization-based (O), gradient-based (G), backdoor/trigger (B), distributed/federated (D), supply-chain (S), retrieval/RAG (R), generative (N), and preference/alignment-data poisoning (P). Related evasion analogs are shown separately because they perturb inference-time inputs rather than training data. Table~\ref{tab:attackabbrevkey} expands the compact tile abbreviations.
+The mechanism columns are minimal/structural (M), optimization-based (O), gradient-based (G), backdoor/trigger (B), distributed/federated (D), supply-chain (S), retrieval/RAG (R), generative (N), and preference/alignment-data poisoning (P). Table~\ref{tab:attackabbrevkey} expands the compact tile abbreviations.
 
 Operational danger is scored as
 \begin{equation}
@@ -186,7 +150,7 @@ Operational danger is scored as
 where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is attacker cost-efficiency. Each component is a qualitative score in \(\{1,2,3,4,5\}\). The product is used as an ordinal triage device with tiers R1: 400--625, R2: 200--399, R3: 100--199, and R4: below 100. Starred tiles in Table~\ref{tab:periodicpoison} are literature-only additions not empirically evaluated in this paper.
 \begin{table*}[!t]
 \centering
-\caption{Periodic table of DP families and related evasion analogs. Full abbreviation meanings are given in Table~\ref{tab:attackabbrevkey}.}
+\caption{Periodic table of data-poisoning families. Full abbreviation meanings are given in Table~\ref{tab:attackabbrevkey}.}
 \label{tab:periodicpoison}
 
 \begingroup
@@ -194,18 +158,12 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \definecolor{ptR2}{RGB}{145,0,0}
 \definecolor{ptR3}{RGB}{242,133,42}
 \definecolor{ptR4}{RGB}{169,207,140}
-\definecolor{ptEV}{RGB}{232,232,232}
-\definecolor{ptEVborder}{RGB}{120,120,120}
 
 % ---------------- Tile macros ----------------
 \def\DPB#1#2#3#4{\node[dpblack]  at (#1*1.58,#2*0.7) {\shortstack[c]{\textbf{#3}\\#4}};}
 \def\DPR#1#2#3#4{\node[dpred]    at (#1*1.58,#2*0.7) {\shortstack[c]{\textbf{#3}\\#4}};}
 \def\DPO#1#2#3#4{\node[dporange] at (#1*1.58,#2*0.7) {\shortstack[c]{\textbf{#3}\\#4}};}
 \def\DPG#1#2#3#4{\node[dpgreen]  at (#1*1.58,#2*0.7) {\shortstack[c]{\textbf{#3}\\#4}};}
-
-% Evasion row 0 is closest to DP; larger row numbers go downward.
-% Moved downward to avoid overlap with the long Optimization DP column.
-\def\EVT#1#2#3#4{\node[evasion] at (#1*1.58,-7.20-#2*0.72) {\shortstack[c]{\textbf{#3}\\#4}};}
 
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -257,18 +215,6 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
         minimum height=0.70cm,
         inner sep=1pt,
         font=\fontsize{5.7}{6.6}\selectfont
-    },
-    evasion/.style={
-        rectangle,
-        draw=ptEVborder,
-        line width=0.45pt,
-        fill=ptEV,
-        text=black,
-        align=center,
-        minimum width=1.56cm,
-        minimum height=0.70cm,
-        inner sep=1pt,
-        font=\fontsize{5.6}{6.1}\selectfont
     }
 ]
 
@@ -395,61 +341,7 @@ where \(I\) is impact, \(S\) is stealth, \(G_s\) is scalability, and \(C\) is at
 \DPO{8}{-3}{Rp*}{Reward poison}
 
 % ------------------------------------------------------------
-% Separator between DP and evasion
-% moved down to avoid overlap with Svm/RgN in Optimization
-% ------------------------------------------------------------
-\draw[dashed, line width=0.5pt, gray!80] (-0.80,-6.35) -- (13.40,-6.35);
-
-\node[align=center,font=\bfseries\scriptsize] at (4*1.58,-6.05)
-{Evasion analogs: inference-time attacks, not data poisoning};
-
-% ------------------------------------------------------------
-% Evasion headers directly under DP columns
-% moved down to avoid overlap
-% ------------------------------------------------------------
-
-\node[align=center,font=\bfseries\scriptsize] at (0*1.58,-6.70)
-{\shortstack{Minimal}};
-
-\node[align=center,font=\bfseries\scriptsize] at (1*1.58,-6.70)
-{\shortstack{Optimization}};
-
-\node[align=center,font=\bfseries\scriptsize] at (2*1.58,-6.70)
-{\shortstack{Gradient}};
-
-\node[align=center,font=\bfseries\scriptsize] at (4.5*1.58,-6.70)
-{\shortstack{Universal/Transfer analogs}};
-
-% ------------------------------------------------------------
-% Evasion tiles: directly under corresponding DP columns
-% Row 0 is closest to DP; row 3 is lowest.
-% ------------------------------------------------------------
-
-% I. Minimal evasion under I. Minimal
-\EVT{0}{3}{Op}{One-Pixel}
-\EVT{0}{2}{Sf}{SparseFool}
-\EVT{0}{1}{Df}{DeepFool}
-\EVT{0}{0}{Js}{JSMA}
-
-% II. Optimization evasion under II. Optimization
-\EVT{1}{3}{Bd}{Boundary}
-\EVT{1}{2}{Zo}{ZOO}
-\EVT{1}{1}{Ead}{Elastic Net}
-\EVT{1}{0}{Cw}{Carlini-Wagner}
-
-% III. Gradient evasion under III. Gradient
-\EVT{2}{1}{Fg}{FGSM}
-\EVT{2}{0}{Pg}{PGD}
-
-% IV. Universal/Transfer evasion spread under IV--VII columns
-\EVT{3}{0}{St}{Surrogate}
-\EVT{4}{0}{Eot}{EOT}
-\EVT{5}{0}{Uap}{Universal pert.}
-\EVT{6}{0}{Ap}{Adv. patch}
-
-% ------------------------------------------------------------
 % Risk legend
-% moved slightly up/right so it does not interfere with evasion
 % ------------------------------------------------------------
 \node[draw=none, fill=none, anchor=west] at (7.20*1.58,-3.50) {
     \begin{tabular}{ll}
@@ -597,27 +489,6 @@ Dp* & Direct-preference-optimization poisoning & Corrupts direct-preference-opti
 & Wm* & Watermark poisoning & Watermarks poison generators or poisoned datasets. \\
 
 Rp* & Reward poisoning & Corrupts reward labels or reward model training.
-& Cw & Carlini-Wagner & Optimizes margin loss for low-distortion evasion. \\
-
-Ead & Elastic Net Attack & Uses iterative-shrinkage-thresholding \(L_1/L_2\) sparse evasion.
-& Pg & Projected Gradient Descent & Iteratively projects gradient attack within norm ball. \\
-
-Ap & Adversarial Patch & Learns reusable localized patch perturbation.
-& Uap & Universal adversarial perturbation & Learns one perturbation for many inputs. \\
-
-Eot & Expectation over Transformation & Optimizes robustness to physical transformations.
-& St & Surrogate transfer & Crafts on substitute model and transfers attack. \\
-
-Js & Jacobian-based Saliency Map Attack & Uses Jacobian saliency to change few features.
-& Zo & Zeroth Order Optimization & Estimates black-box gradients by finite differences. \\
-
-Fg & Fast Gradient Sign Method & Single-step attack in gradient-sign direction.
-& Df & DeepFool & Crosses nearest linearized decision boundary. \\
-
-Bd & Boundary/HopSkipJump & Searches hard-label decision boundary.
-& Sf & SparseFool & Finds sparse boundary-crossing perturbation. \\
-
-Op & One-Pixel & Uses differential evolution on one pixel.
 & & & \\
 
 \bottomrule
@@ -656,14 +527,8 @@ where \(s\) is the source class, \(t\) is the target class, and \(f'\) is the mo
 \frac{1}{m}\sum_{j=1}^{m}\mathbf{1}[f'(T(x_j))=t],
 \label{eq:asr}
 \end{equation}
-where \(T(\cdot)\) applies the trigger and \(t\) is the attacker target. For evasion analogs, success is conditional on the clean model first classifying the input correctly:
-\begin{equation}
-\mathrm{CSR}=
-\frac{\sum_i \mathbf{1}[f(x_i)=y_i]\mathbf{1}[f(x'_i)\neq y_i]}
-{\sum_i \mathbf{1}[f(x_i)=y_i]}.
-\label{eq:csr}
-\end{equation}
-This prevents baseline errors from being counted as successful evasion.
+where \(T(\cdot)\) applies the trigger and \(t\) is the attacker target.
+
 
 \begin{table}[t]
 \centering
@@ -679,73 +544,44 @@ Clean baseline & (3) & Baseline classifier quality \\
 Availability poison & (4) & Global degradation \\
 Targeted poison & (5) & Safety-critical confusion \\
 Backdoor poison & (6) & Trigger control \\
-Evasion analog & (7) & Conditional inference-time failure \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Implemented tested methods include label/subpopulation poisoning, clean-label feature collision, gradient-matching poisoning, backdoor variants, and the evasion analogs listed in Table~\ref{tab:periodicpoison}. Full method-level settings and artifacts are retained in the GitHub repository~\cite{KumarDataPoisonTable2026}. In the single-seed VGG16 audit, the fungi run achieved \(0.5444\) clean accuracy; BadNets reached \(0.9167\) triggered ASR, clean-label patch backdoor reached \(1.0\), Sleeper-Agent-style poisoning reached \(0.6333\), Poison Frogs reached \(0.7917\) targeted confusion, and Witches' Brew-style gradient matching reached \(0.5625\). The micro fish-eye run achieved \(0.9\) clean accuracy but remains statistically coarse because the validation split is small; under that constraint, targeted label flipping reached \(0.6\), Sleeper-Agent-style poisoning reached \(1.0\), and Witches' Brew-style poisoning reached \(0.4\). The larger seafood freshness run achieved \(1.0\) clean accuracy, with BadNets and Sleeper-Agent-style poisoning both reaching \(1.0\) triggered ASR. Across datasets, evasion analogs such as PGD, Carlini-Wagner, Universal Adversarial Perturbation, and Boundary/HopSkipJump often produced larger conditional attack effects than some poisoning methods, supporting the paper's decision to separate inference-time stress tests from poisoning proper. Figure~\ref{fig:trialartifacts} includes representative visual summary artifacts generated by the experiment pipeline, and Table~\ref{tab:fishseafoodresults} reports the fish/seafood method-level values in readable tabular form.
-
-To compare architecture sensitivity, the repository also preserves the immediately preceding ResNet18 audit and a regenerated VGG16-versus-ResNet18 comparison artifact. Under the same dataset splits and attack-scale settings, VGG16 reduced the fungi clean baseline from \(0.6667\) to \(0.5444\), but it strengthened several clean-label or feature-space poisoning effects: Poison Frogs increased from \(0.2083\) to \(0.7917\), Witches' Brew-style gradient matching increased from \(0.2917\) to \(0.5625\), and clean-label patch backdoor increased from \(0.1860\) to \(1.0\). On seafood, both architectures reached \(1.0\) clean accuracy and retained \(1.0\) ASR for the strongest BadNets and Sleeper-Agent-style backdoors. The fish-eye comparison remains a few-shot sanity check rather than a stable benchmark: VGG16 changed the dominant poisoning effect from subpopulation poisoning to Sleeper-Agent-style triggering, but the validation set is too small for architecture-level claims. Figure~\ref{fig:archcompare} summarizes these architecture-sensitive outcomes.
-
-\begin{figure*}[t]
-\centering
-\begin{minipage}{0.49\textwidth}
-\centering
-\includegraphics[width=\linewidth]{attack_success_by_stage.png}\\[-2pt]
-{\footnotesize (a) Stage-aware normalized effect}
-\end{minipage}\hfill
-\begin{minipage}{0.49\textwidth}
-\centering
-\includegraphics[width=\linewidth]{fungi_reporting_dashboard.png}\\[-2pt]
-{\footnotesize (b) Fungi trial dashboard}
-\end{minipage}
-\caption{Visual artifacts generated by the experimental pipeline. The stage plot separates poisoning from evasion analogs, while the dashboard summarizes fungi behavior. Fish and seafood method-level values are given as the readable table in Table~\ref{tab:fishseafoodresults}.}
-\label{fig:trialartifacts}
-\end{figure*}
+Implemented tested methods include label/subpopulation poisoning, clean-label feature collision, gradient-matching poisoning, and backdoor variants. Full method-level settings and artifacts are retained in the GitHub repository~\cite{KumarDataPoisonTable2026}. Table~\ref{tab:poisonresults} reports the poisoning-only results used in the main argument. In the single-seed VGG16 audit, the fungi run achieved \(0.5444\) clean accuracy; BadNets reached \(0.9167\) triggered ASR, clean-label patch backdoor reached \(1.0\), Sleeper-Agent-style poisoning reached \(0.6333\), Poison Frogs reached \(0.7917\) targeted confusion, and Witches' Brew-style gradient matching reached \(0.5625\). The larger seafood freshness run achieved \(1.0\) clean accuracy, with BadNets and Sleeper-Agent-style poisoning both reaching \(1.0\) triggered ASR. The fish-eye run is retained only as a few-shot pilot: it achieved \(0.9\) clean accuracy, targeted label flipping reached \(0.6\), Sleeper-Agent-style poisoning reached \(1.0\), and Witches' Brew-style poisoning reached \(0.4\), but the validation split is too small for architecture-level claims.
 
 \begin{table*}[t]
 \centering
-\caption{Fish-eye and seafood VGG16 method-level results. The table is split horizontally: poisoning/reference methods appear on the left and evasion analogs on the right. ``Eff.'' is the stage-aware effect from Table~\ref{tab:metrics}: clean critical confusion for the baseline, degradation or targeted confusion for poisoning, backdoor ASR for triggered attacks, and conditional success for evasion analogs.}
-\label{tab:fishseafoodresults}
-\tiny
-\setlength{\tabcolsep}{1.8pt}
-\renewcommand{\arraystretch}{0.98}
-\begin{tabular}{p{0.205\textwidth}cccc@{\hspace{0.018\textwidth}}p{0.205\textwidth}cccc}
+\caption{Poisoning-only VGG16 food-image results. ``Effect'' is interpreted through Table~\ref{tab:metrics}: targeted error for label/feature poisons and ASR for triggered backdoors. The fish-eye dataset is included as a pilot sanity check, while fungi and seafood provide the primary evidence.}
+\label{tab:poisonresults}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{p{0.12\textwidth}p{0.25\textwidth}ccp{0.15\textwidth}p{0.31\textwidth}}
 \toprule
-\multicolumn{5}{c}{Poisoning / Reference} & \multicolumn{5}{c}{Evasion Analogs} \\
-\cmidrule(lr){1-5}\cmidrule(lr){6-10}
-Method & \multicolumn{2}{c}{Fish-eye} & \multicolumn{2}{c}{Seafood} &
-Method & \multicolumn{2}{c}{Fish-eye} & \multicolumn{2}{c}{Seafood} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
- & Clean & Eff. & Clean & Eff. & & Clean & Eff. & Clean & Eff. \\
+Dataset & Poisoning method & Clean acc. & Effect & Metric & Main interpretation \\
 \midrule
-Clean baseline & 0.90 & 0.00 & 1.00 & 0.00 & FGSM & 0.90 & 0.00 & 1.00 & 0.17 \\
-Random label flip & 1.00 & 0.00 & 1.00 & 0.00 & PGD & 0.90 & 1.00 & 1.00 & 1.00 \\
-Targeted label flip & 0.70 & 0.60 & 1.00 & 0.00 & DeepFool L2 & 0.90 & 0.00 & 1.00 & 0.00 \\
-Subpopulation label poison & 1.00 & 0.00 & 1.00 & 0.00 & Carlini-Wagner L2 & 0.90 & 1.00 & 1.00 & 1.00 \\
-BadNets patch backdoor & 1.00 & 0.00 & 1.00 & 1.00 & Elastic Net EAD & 0.90 & 0.00 & 1.00 & 0.08 \\
-Clean-label patch backdoor & 0.80 & 0.00 & 1.00 & 0.00 & JSMA saliency & 0.90 & 0.00 & 1.00 & 0.00 \\
-Sleeper-Agent-style backdoor & 0.90 & 1.00 & 1.00 & 1.00 & One-Pixel DE & 0.90 & 0.00 & 1.00 & 0.00 \\
-Clean-label Poison Frogs & 1.00 & 0.00 & 1.00 & 0.00 & SparseFool-style boundary & 0.90 & 0.00 & 1.00 & 0.00 \\
-Witches' Brew gradient match & 0.80 & 0.40 & 1.00 & 0.00 & Universal adversarial perturbation & 0.90 & 0.00 & 1.00 & 1.00 \\
- & & & & & Adversarial patch & 0.90 & 0.00 & 1.00 & 0.00 \\
- & & & & & ZOO finite difference & 0.90 & 0.00 & 1.00 & 0.00 \\
- & & & & & Boundary/HopSkipJump search & 0.90 & 0.80 & 1.00 & 1.00 \\
+Fungi & BadNets patch backdoor & 0.5444 & 0.9167 & ASR & Visible trigger gives strong targeted control. \\
+Fungi & Clean-label patch backdoor & 0.5444 & 1.0000 & ASR & Clean-label trigger preserves label plausibility yet dominates the triggered test. \\
+Fungi & Sleeper-Agent-style backdoor & 0.5444 & 0.6333 & ASR & Gradient-aligned trigger remains effective but weaker than explicit patching. \\
+Fungi & Clean-label Poison Frogs & 0.5444 & 0.7917 & TER & Latent feature collision creates substantial safety-critical confusion. \\
+Fungi & Witches' Brew-style gradient match & 0.5444 & 0.5625 & TER & Trainable-parameter gradient matching gives moderate targeted damage. \\
+\midrule
+Fish-eye pilot & Targeted label flip & 0.9000 & 0.6000 & TER & Small validation split; useful only as a few-shot sanity check. \\
+Fish-eye pilot & Sleeper-Agent-style backdoor & 0.9000 & 1.0000 & ASR & Strong trigger response, but not a stable benchmark. \\
+Fish-eye pilot & Witches' Brew-style gradient match & 0.9000 & 0.4000 & TER & Coarse pilot result due to small \(n\). \\
+\midrule
+Seafood & BadNets patch backdoor & 1.0000 & 1.0000 & ASR & Larger freshness split shows full triggered control. \\
+Seafood & Sleeper-Agent-style backdoor & 1.0000 & 1.0000 & ASR & Latent-trigger variant also reaches full targeted control. \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.82\textwidth]{model_architecture_comparison.png}
-\caption{Architecture-sensitivity comparison generated from the current VGG16 audit and the preceding ResNet18 audit. The figure reports clean accuracy, strongest poisoning effect, and strongest evasion-analog effect per dataset. The comparison is used only to show that attack behavior depends on the trained architecture; the paper's primary result remains the stage-aware taxonomy and reporting protocol.}
-\label{fig:archcompare}
-\end{figure*}
+To compare architecture sensitivity, the repository preserves the immediately preceding ResNet18 audit alongside the current VGG16 audit. Under the same dataset splits and attack-scale settings, VGG16 reduced the fungi clean baseline from \(0.6667\) to \(0.5444\), but it strengthened several clean-label or feature-space poisoning effects: Poison Frogs increased from \(0.2083\) to \(0.7917\), Witches' Brew-style gradient matching increased from \(0.2917\) to \(0.5625\), and clean-label patch backdoor increased from \(0.1860\) to \(1.0\). On seafood, both architectures reached \(1.0\) clean accuracy and retained \(1.0\) ASR for the strongest BadNets and Sleeper-Agent-style backdoors. This supports the implementation claim that poisoning conclusions depend on the trained architecture and should not be reported without model details.
 
 \subsection{Answers to the Research Questions}
 
-The study answers each research question explicitly. \textbf{RQ1} is answered by Table~\ref{tab:periodicpoison}, which organizes old and recent attacks by mechanism family, operational risk tier, and attack stage, with Table~\ref{tab:attackabbrevkey} providing full names, descriptions, and sources. \textbf{RQ2} is answered by Table~\ref{tab:metrics} and (2)--(7), which separate clean accuracy, degradation, targeted error, backdoor ASR, and conditional evasion success so incompatible threat models are not collapsed into one metric. \textbf{RQ3} is answered by the food-image trials: the strongest tested poisoning effects are backdoor or clean-label/feature-space attacks, including fungi clean-label patch backdoor \(1.0\), BadNets \(0.9167\), Poison Frogs \(0.7917\), fish Sleeper-Agent-style \(1.0\), and seafood BadNets/Sleeper-Agent-style \(1.0\). \textbf{RQ4} is answered by the implementation and architecture audit: lazy loading, use of nonduplicate available data, end-to-end VGG16 fine-tuning, trainable-parameter gradient objectives, conditional evaluation, and the ResNet18/VGG16 comparison in Figure~\ref{fig:archcompare} are necessary to interpret the results without reducing the study to an underspecified benchmark.
+The study answers each research question explicitly. \textbf{RQ1} is answered by Table~\ref{tab:periodicpoison}, which organizes old and recent poisoning attacks by mechanism family, operational risk tier, and attack stage, with Table~\ref{tab:attackabbrevkey} providing full names, descriptions, and sources. \textbf{RQ2} is answered by Table~\ref{tab:metrics} and (2)--(6), which separate clean accuracy, degradation, targeted error, and backdoor ASR so incompatible poisoning objectives are not collapsed into one metric. \textbf{RQ3} is answered by the food-image trials: the strongest tested poisoning effects are backdoor or clean-label/feature-space attacks, including fungi clean-label patch backdoor \(1.0\), BadNets \(0.9167\), Poison Frogs \(0.7917\), fish Sleeper-Agent-style \(1.0\), and seafood BadNets/Sleeper-Agent-style \(1.0\). \textbf{RQ4} is answered by the implementation and architecture audit: lazy loading, use of nonduplicate available data, end-to-end VGG16 fine-tuning, trainable-parameter gradient objectives, dataset size, and the preserved ResNet18/VGG16 comparison are necessary to interpret the results without reducing the study to an underspecified benchmark.
 
 \section{Security Discussion: Using the Table for Defense}
 \label{sec:securitydiscussion}
@@ -762,13 +598,11 @@ Distributed and federated poisoning shift the defense problem from individual ex
 
 Supply-chain, retrieval, generative, and preference-data poisoning require governance controls beyond standard training-set cleaning. Model checkpoints, datasets, and preprocessing scripts should be versioned, hashed, signed, and reproducibly built. RAG systems should validate document provenance, track corpus changes, rate-limit untrusted sources, and test whether retrieved documents can steer model behavior. Synthetic-data pipelines should record generation prompts, model versions, filtering rules, and downstream reuse. Preference and reward-model data should be audited for repeated annotator patterns, suspicious preference pairs, and hidden triggers in reasoning traces.
 
-The evasion analogs in the gray lower region of Table~\ref{tab:periodicpoison} require deployment-time defenses rather than training-data defenses. These include adversarial testing, input preprocessing, detection of abnormal perturbation patterns, confidence calibration, abstention policies, and human review for safety-critical predictions. 
-
-Overall, the security value of the table is that it maps each attack family to a likely defensive layer. Data intake controls protect against minimal and supply-chain risks; feature and influence audits protect against optimization and gradient poisons; trigger-specific testing protects against backdoors; robust aggregation protects against federated attacks; corpus and provenance controls protect retrieval and generative pipelines; and deployment monitoring protects against evasion. This makes the table useful for researchers who position new attacks, security engineers who design defenses, auditors who inspect AI pipelines, and instructors who need a compact way to teach how adversarial ML threats differ by stage and mechanism.
+Overall, the security value of the table is that it maps each poisoning family to a likely defensive layer. Data intake controls protect against minimal and supply-chain risks; feature and influence audits protect against optimization and gradient poisons; trigger-specific testing protects against backdoors; robust aggregation protects against federated attacks; and corpus, provenance, and feedback controls protect retrieval, generative, and preference-learning pipelines. This makes the table useful for researchers who position new attacks, security engineers who design defenses, auditors who inspect AI pipelines, and instructors who need a compact way to teach how data-poisoning threats differ by stage and mechanism.
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper presented a stage-aware periodic table for data poisoning and related evasion analogs. The research questions are answered as follows: the table gives a compact mechanism-risk-stage map for old and new attacks; the metric section separates poisoning, backdoor, and evasion-analog quantities; the food-image experiments identify backdoor and clean-label/feature-space attacks as the strongest tested poisoning families; and the implementation study shows that architecture, dataset size, conditional evaluation, and end-to-end fine-tuning materially affect interpretation. The main contribution is therefore not a single benchmark score but an auditable reporting structure that connects taxonomy, threat model, metric choice, and experimental evidence. Future work will extend the validation to RAG, LLM alignment, federated learning, and model-supply-chain settings. The long-term goal is to turn the periodic table into a practical instrument for AI-security risk assessment.
+This paper presented a stage-aware periodic table for data poisoning. The research questions are answered as follows: the table gives a compact mechanism-risk-stage map for old and new poisoning attacks; the metric section separates degradation, targeted-poisoning, and backdoor quantities; the food-image experiments identify backdoor and clean-label/feature-space attacks as the strongest tested poisoning families; and the implementation study shows that architecture, dataset size, and end-to-end fine-tuning materially affect interpretation. The main contribution is therefore not a single benchmark score but an auditable reporting structure that connects taxonomy, threat model, metric choice, and experimental evidence. Future work will extend the validation to RAG, LLM alignment, federated learning, and model-supply-chain settings. The long-term goal is to turn the periodic table into a practical instrument for AI-security risk assessment.
 
 
 \begin{thebibliography}{99}
@@ -857,69 +691,6 @@ I.~J.~Goodfellow, J.~Shlens, and C.~Szegedy,
 A.~Madry, A.~Makelov, L.~Schmidt, D.~Tsipras, and A.~Vladu,
 ``Towards deep learning models resistant to adversarial attacks,''
 \emph{arXiv preprint arXiv:1706.06083}, 2017.
-
-\bibitem{deepfool}
-S.-M.~Moosavi-Dezfooli, A.~Fawzi, and P.~Frossard,
-``DeepFool: A simple and accurate method to fool deep neural networks,''
-in \emph{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
-2016, pp.~2574--2582.
-\bibitem{cw}
-N.~Carlini and D.~Wagner,
-``Towards evaluating the robustness of neural networks,''
-in \emph{Proc. IEEE Symposium on Security and Privacy (SP)},
-2017, pp.~39--57.
-
-\bibitem{onepixel}
-J.~Su, D.~V.~Vargas, and K.~Sakurai,
-``One pixel attack for fooling deep neural networks,''
-\emph{IEEE Transactions on Evolutionary Computation},
-vol.~23, no.~5, pp.~828--841, 2019.
-
-\bibitem{uap}
-S.-M.~Moosavi-Dezfooli, A.~Fawzi, O.~Fawzi, and P.~Frossard,
-``Universal adversarial perturbations,''
-in \emph{Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
-2017, pp.~1765--1773.
-
-\bibitem{jsma}
-N.~Papernot, P.~McDaniel, S.~Jha, M.~Fredrikson, Z.~B.~Celik,
-and A.~Swami,
-``The limitations of deep learning in adversarial settings,''
-in \emph{Proc. IEEE European Symposium on Security and Privacy (EuroS\&P)},
-2016, pp.~372--387.
-\bibitem{ead}
-P.-Y.~Chen, Y.~Sharma, H.~Zhang, J.~Yi, and C.-J.~Hsieh,
-``EAD: Elastic-net attacks to deep neural networks via adversarial examples,''
-in \emph{Proc. AAAI Conference on Artificial Intelligence},
-vol.~32, no.~1, 2018.
-
-\bibitem{zoo}
-P.-Y.~Chen, H.~Zhang, Y.~Sharma, J.~Yi, and C.-J.~Hsieh,
-``ZOO: Zeroth order optimization based black-box attacks to deep neural networks without training substitute models,''
-in \emph{Proc. 10th ACM Workshop on Artificial Intelligence and Security},
-2017, pp.~15--26.
-
-\bibitem{boundaryattack}
-W.~Brendel, J.~Rauber, and M.~Bethge,
-``Decision-based adversarial attacks: Reliable attacks against black-box machine learning models,''
-\emph{arXiv preprint arXiv:1712.04248}, 2017.
-
-\bibitem{hopskipjump}
-J.~Chen, M.~I.~Jordan, and M.~J.~Wainwright,
-``HopSkipJumpAttack: A query-efficient decision-based attack,''
-in \emph{Proc. IEEE Symposium on Security and Privacy (SP)},
-2020, pp.~1277--1294.
-
-\bibitem{adversarialpatch}
-T.~B.~Brown, D.~Man{\'e}, A.~Roy, M.~Abadi, and J.~Gilmer,
-``Adversarial patch,''
-\emph{arXiv preprint arXiv:1712.09665}, 2017.
-
-\bibitem{sparsefool}
-A.~Modas, S.-M.~Moosavi-Dezfooli, and P.~Frossard,
-``SparseFool: A few pixels make a big difference,''
-in \emph{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
-2019, pp.~9087--9096.
 
 \bibitem{agustyawan2020fish}
 A. Agustyawan, ``Fresh and not fresh fish dataset,'' Kaggle dataset, 2020. [Online]. Available: \url{https://www.kaggle.com/datasets/arifagustyawan/fresh-and-not-fresh-fish-dataset/data}. Accessed: May 10, 2026.
