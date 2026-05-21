@@ -21,8 +21,16 @@ venv/
 *.synctex.gz
 *.toc
 
+# Test / coverage
+.pytest_cache/
+htmlcov/
+.coverage
+*.egg-info/
+
 # Local/editor files
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+*.swp
+*~

@@ -1,5 +1,6 @@
-matplotlib
-numpy
-torch
-torchattacks
-torchvision
+matplotlib>=3.8,<4
+numpy>=1.26,<3
+Pillow>=10.3
+torch>=2.2,<3
+torchattacks>=3.5,<4
+torchvision>=0.17,<1

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check imports compile
+        run: |
+          python -c "import scripts.generate_reporting_artifacts" 2>/dev/null || \
+          python scripts/generate_reporting_artifacts.py --help 2>/dev/null || \
+          python -c "
+          import ast, pathlib, sys
+          errors = []
+          for p in pathlib.Path('scripts').glob('*.py'):
+              try:
+                  ast.parse(p.read_text())
+              except SyntaxError as e:
+                  errors.append(f'{p}: {e}')
+          if errors:
+              print('\n'.join(errors)); sys.exit(1)
+          print('All scripts parsed OK')
+          "

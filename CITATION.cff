@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this taxonomy or catalog, please cite the paper."
+title: "A Periodic Table of Data Poisoning"
+type: software
+repository-code: "https://github.com/ykumar2020/datapoisontable"
+license: MIT
+year: 2026
+preferred-citation:
+  type: conference-paper
+  title: "A Periodic Table of Data Poisoning"
+  collection-title: "Proceedings of IEEE ISAIA 2026"
+  year: 2026
+  notes: "Paper 150"

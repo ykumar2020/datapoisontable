@@ -1,123 +1,204 @@
-# Data Poisoning Risk Toolkit
+# A Periodic Table of Data Poisoning
 
-This folder contains a cleaned-up technical expansion for the data poisoning project.
+A risk-by-mechanism taxonomy of data poisoning attacks for machine learning, with executable experiments on food-safety image classifiers.
 
-The original poster framed several test-time adversarial examples as data poisoning. The stronger framing is:
+> **Paper:** *A Periodic Table of Data Poisoning* — submitted to IEEE ISAIA 2026
 
-- **Data poisoning** changes training, fine-tuning, feedback, retrieval, or supply-chain data.
-- **Backdoors** are a high-risk poisoning subfamily because they preserve normal accuracy while adding trigger-activated behavior.
-- **Evasion attacks** such as FGSM, PGD, CW, DeepFool, Boundary, One-Pixel, and UAP are related adversarial ML techniques, but they are not data poisoning unless used to craft poisoned training samples.
-- **The final taxonomy is a Mendeleev-like risk-by-mechanism table, not a contradictory chemical clone:** the paper uses readable native LaTeX tables with element-style symbols, while the generated PNG/SVG keeps colored element tiles for posters and slides.
+---
 
-## Contents
+## Overview
 
-- `catalog/data_poisoning_techniques.csv` - expanded technique catalog with risk scores and primary sources.
-- `docs/poster_upgrade_notes.md` - recommended changes to the poster/table.
-- `docs/visual_taxonomy_audit.md` - rationale for replacing the literal chemical-table shape with an auditable risk-by-mechanism matrix.
-- `docs/fish_dataset_notes.md` - extracted notes from the SC25 AdversaGuard poster for the `__fish2/` fish freshness dataset.
-- `docs/data_poisoning_theory.tex` - IEEE two-column conference-style LaTeX paper with abstract, introduction, related work, methodology, results, discussion, and conclusion.
-- `docs/data_poisoning_access.tex` - IEEE Access version of the paper.
-- `scripts/fungi_attack_comparison.py` - fungi/fish/seafood dataset comparison using lazy PyTorch datasets, an end-to-end fine-tuned pretrained VGG16 default model, conditional evasion metrics, every original poster method (FGSM, PGD, DeepFool, Carlini-Wagner, Boundary, One-Pixel, UAP), and the additional shared methods including Poison Frogs, Sleeper-Agent-style backdoor, Witches' Brew-style gradient matching, Adversarial Patch, JSMA, ZOO, SparseFool, EAD, subpopulation poisoning, and BadNets.
-- `scripts/generate_reporting_artifacts.py` - derived report tables and figures: fungi dataset statistics, sample image grid, dataset split chart, grouped attack statistics, implementation coverage audit, table layout audit, reporting dashboard, paper risk matrix, poster risk matrix, and cross-dataset stage comparison.
-- `scripts/compare_model_architectures.py` - compares the current VGG16 run against the prior ResNet18 audit stored in git history and writes architecture-sensitivity tables and figures.
-- `figures/periodic_table_data_poisoning.png` and `figures/paper_taxonomy_panels.png` - generated periodic-table visual artifacts retained for repository, poster, and supplementary audit use. The main paper uses the native LaTeX periodic table as the single citable taxonomy.
+This repository accompanies the paper. It provides:
 
-## Run The Food-Image Experiments
+| Component | Location | Description |
+|-----------|----------|-------------|
+| Technique catalog | `catalog/` | 46 attacks with risk scores, families, and primary citations |
+| Taxonomy figure | `figures/periodic_table_data_poisoning.png` | Mendeleev-style risk-by-mechanism matrix |
+| Attack experiments | `scripts/fungi_attack_comparison.py` | 16+ attacks across three food datasets |
+| Reporting artifacts | `scripts/generate_reporting_artifacts.py` | Figures and tables used in the paper |
+| Architecture comparison | `scripts/compare_model_architectures.py` | VGG16 vs. ResNet18 sensitivity analysis |
+| LaTeX source | `docs/conference_101719_main_work.tex` | IEEE two-column conference paper |
 
-Place the fungi image dataset under `fungi/` with this folder layout:
+---
 
-```text
+## Taxonomy
+
+The taxonomy organizes 46 attacks into a risk-by-mechanism matrix. Rows are risk tiers (R1 Extreme → R4 Low) scored by the formula:
+
+```
+DangerScore = Impact × Stealth × Scalability × CostEfficiency
+```
+
+Columns are nine mechanism families:
+
+| Symbol | Family |
+|--------|--------|
+| A | Availability / label / optimization poisoning |
+| T | Targeted clean-label poisoning |
+| B | Backdoor poisoning |
+| S | Web-scale / supply-chain poisoning |
+| F | Federated / distributed poisoning |
+| R | RAG / retrieval corpus poisoning |
+| G | Generative model poisoning |
+| P | Preference / RLHF poisoning |
+
+![Periodic Table of Data Poisoning](figures/periodic_table_data_poisoning.png)
+
+**Key conceptual distinction:**
+
+- **Data poisoning** — corrupts training, fine-tuning, retrieval, feedback, or supply-chain data.
+- **Evasion attacks** (FGSM, PGD, C&W, DeepFool, etc.) — operate at inference time. They are implemented here as *measurement baselines*, not as poisoning attacks, unless used to craft poisoned training samples.
+
+---
+
+## Setup
+
+**Requirements:** Python 3.10+, PyTorch-compatible GPU optional (CPU runs work with small `--eval-samples`).
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Experiments
+
+### Dataset layouts
+
+**Fungi** (edible vs. poisonous mushrooms):
+```
 fungi/
-  train/
-    edible/
-    poisonous/
-  val/
-    edible/
-    poisonous/
+  train/edible/  train/poisonous/
+  val/edible/    val/poisonous/
 ```
 
-Then run:
+**Fish freshness** (`__fish2/`): flat class-folder layout, safety-critical direction is non-fresh → accepted as fresh.
 
-```powershell
-python scripts\fungi_attack_comparison.py --dataset-root fungi --dataset-name fungi --model vgg16 --image-size 160 --epochs 2 --batch-size 8 --eval-samples 12 --zoo-samples 2 --attack-scale 0.05 --seed 2027 --no-freeze-features --poison-gradient-scope trainable
+**Seafood** (`Datasets/`): 400-image benchmark; the runner deduplicates `working/` split copies automatically.
+
+### Run commands
+
+```bash
+# Fungi
+python scripts/fungi_attack_comparison.py \
+  --dataset-root fungi --dataset-name fungi \
+  --model vgg16 --image-size 160 \
+  --epochs 2 --batch-size 8 --eval-samples 12 --zoo-samples 2 \
+  --attack-scale 0.05 --seed 2027 \
+  --no-freeze-features --poison-gradient-scope trainable
+
+# Fish freshness
+python scripts/fungi_attack_comparison.py \
+  --dataset-root __fish2 --dataset-name fish \
+  --source-class non-fresh2 --target-class fresh2 \
+  --model vgg16 --image-size 160 \
+  --epochs 2 --batch-size 4 --eval-samples 8 --zoo-samples 2 \
+  --attack-scale 0.05 --seed 2027 \
+  --no-freeze-features --poison-gradient-scope trainable
+
+# Seafood benchmark
+python scripts/fungi_attack_comparison.py \
+  --dataset-root Datasets --dataset-name seafood \
+  --source-class NonFresh --target-class Fresh \
+  --model vgg16 --image-size 96 \
+  --epochs 2 --batch-size 8 --eval-samples 12 --zoo-samples 2 \
+  --trigger-size 12 --adversarial-patch-size 20 \
+  --attack-scale 0.05 --seed 2027 \
+  --no-freeze-features --poison-gradient-scope trainable
+
+# Generate paper figures and tables
+python scripts/generate_reporting_artifacts.py
+
+# Architecture sensitivity (VGG16 vs. ResNet18)
+python scripts/compare_model_architectures.py
 ```
 
-For the fish freshness dataset referenced by the SC25 AdversaGuard poster, use the flat `__fish2/` class-folder layout. The safety-critical direction is non-fresh fish being accepted as fresh:
+---
 
-```powershell
-python scripts\fungi_attack_comparison.py --dataset-root __fish2 --dataset-name fish --source-class non-fresh2 --target-class fresh2 --model vgg16 --image-size 160 --epochs 2 --batch-size 4 --eval-samples 8 --zoo-samples 2 --attack-scale 0.05 --seed 2027 --no-freeze-features --poison-gradient-scope trainable
+## Results
+
+Pre-computed results from the paper runs are in `results/`. Key files:
+
+| File | Contents |
+|------|----------|
+| `results/fungi_attack_comparison.md` | Per-attack clean accuracy, ASR, perturbation norms — fungi |
+| `results/fish_attack_comparison.md` | Same — fish freshness dataset |
+| `results/seafood_attack_comparison.md` | Same — seafood benchmark |
+| `results/attack_summary_statistics.md` | Cross-dataset aggregates |
+| `results/model_architecture_comparison.md` | VGG16 vs. ResNet18 sensitivity |
+| `results/periodic_table_entries.md` | Full scored catalog in table form |
+| `results/citation_verification.md` | DOI / URL reachability audit |
+
+Selected attack families on the seafood benchmark (VGG16, end-to-end fine-tuned):
+
+| Attack | Category | Stage | ASR (cond.) |
+|--------|----------|-------|-------------|
+| PGD | Gradient evasion | Inference | — |
+| BadNets | Backdoor | Training | see results/ |
+| Witches' Brew | Clean-label gradient | Training | see results/ |
+| Poison Frogs | Clean-label feature | Training | see results/ |
+| PoisonedRAG | RAG corpus | Retrieval | conceptual |
+
+> Conditional ASR = attack successes / correctly-classified source samples (Eq. 3 in paper). This removes baseline accuracy noise.
+
+---
+
+## Catalog
+
+`catalog/data_poisoning_techniques.csv` contains 46 entries. Schema:
+
+| Column | Description |
+|--------|-------------|
+| `id` | Unique attack ID (e.g., B06, R01) |
+| `technique` | Attack name |
+| `family` | Mechanism family |
+| `domain` | Target ML domain |
+| `goal` | Attacker objective |
+| `attacker_access` | Required adversary capability |
+| `impact`, `stealth`, `scalability`, `cost_efficiency` | 1–5 rubric scores |
+| `danger_score` | Product of the four rubric scores |
+| `risk_level` | R1 Extreme / R2 High / R3 Moderate / R4 Low |
+| `primary_source` | DOI or arXiv URL |
+
+---
+
+## Repository structure
+
+```
+datapoisontable/
+├── catalog/
+│   └── data_poisoning_techniques.csv   # scored attack catalog
+├── docs/
+│   └── conference_101719_main_work.tex # IEEE paper LaTeX source
+├── figures/                            # generated PNG/SVG figures
+├── results/                            # pre-computed CSV / JSON / MD outputs
+├── scripts/
+│   ├── fungi_attack_comparison.py      # main experiment runner
+│   ├── generate_reporting_artifacts.py # paper figures and tables
+│   └── compare_model_architectures.py  # VGG16 vs. ResNet18 comparison
+├── requirements.txt
+└── LICENSE
 ```
 
-For the larger seafood freshness benchmark, use the local `Datasets/` hierarchy. The runner excludes duplicate `working/` split copies and uses all 400 unique image hashes:
+Datasets (`fungi/`, `__fish2/`, `Datasets/`) and weight caches are excluded from git (see `.gitignore`).
 
-```powershell
-python scripts\fungi_attack_comparison.py --dataset-root Datasets --dataset-name seafood --source-class NonFresh --target-class Fresh --model vgg16 --image-size 96 --epochs 2 --batch-size 8 --eval-samples 12 --zoo-samples 2 --trigger-size 12 --adversarial-patch-size 20 --attack-scale 0.05 --seed 2027 --no-freeze-features --poison-gradient-scope trainable
+---
+
+## Citation
+
+If you use the taxonomy or catalog, please cite:
+
+```bibtex
+@inproceedings{kumar2026periodictable,
+  title     = {A Periodic Table of Data Poisoning},
+  booktitle = {Proceedings of IEEE ISAIA 2026},
+  year      = {2026},
+  note      = {Paper 150}
+}
 ```
 
-Generate the additional reporting artifacts:
+---
 
-```powershell
-python scripts\generate_reporting_artifacts.py
-```
+## License
 
-Compare the current VGG16 audit with the previous ResNet18 audit:
-
-```powershell
-python scripts\compare_model_architectures.py
-```
-
-The script writes:
-
-- `results/fungi_attack_comparison.csv`
-- `results/fungi_attack_comparison.json`
-- `results/fungi_attack_comparison.md`
-- `results/fish_attack_comparison.csv`
-- `results/fish_attack_comparison.json`
-- `results/fish_attack_comparison.md`
-- `results/seafood_attack_comparison.csv`
-- `results/seafood_attack_comparison.json`
-- `results/seafood_attack_comparison.md`
-- `results/seafood_dataset_audit.md`
-- `results/food_dataset_comparison.csv`
-- `results/food_dataset_comparison.json`
-- `results/food_dataset_comparison.md`
-- `results/fungi_dataset_statistics.csv`
-- `results/fungi_dataset_statistics.json`
-- `results/fungi_dataset_statistics.md`
-- `results/attack_summary_statistics.csv`
-- `results/attack_summary_statistics.json`
-- `results/attack_summary_statistics.md`
-- `results/periodic_table_entries.csv`
-- `results/periodic_table_entries.json`
-- `results/periodic_table_entries.md`
-- `results/table_layout_audit.csv`
-- `results/table_layout_audit.json`
-- `results/table_layout_audit.md`
-- `results/implementation_coverage.csv`
-- `results/implementation_coverage.json`
-- `results/implementation_coverage.md`
-- `results/citation_verification.csv`
-- `results/citation_verification.md`
-- `results/model_architecture_comparison.csv`
-- `results/model_architecture_comparison_summary.csv`
-- `results/model_architecture_comparison.json`
-- `results/model_architecture_comparison.md`
-- `figures/fungi_attack_comparison_bars.png`
-- `figures/fungi_attack_comparison_split.png`
-- `figures/fungi_attack_examples.png`
-- `figures/fish_attack_comparison_bars.png`
-- `figures/fish_attack_comparison_split.png`
-- `figures/fish_attack_examples.png`
-- `figures/seafood_attack_comparison_bars.png`
-- `figures/seafood_attack_comparison_split.png`
-- `figures/seafood_attack_examples.png`
-- `figures/fungi_dataset_samples.png`
-- `figures/fungi_dataset_split.png`
-- `figures/fungi_reporting_dashboard.png`
-- `figures/attack_success_by_stage.png`
-- `figures/model_architecture_comparison.png`
-- `figures/periodic_table_data_poisoning.png`
-- `figures/periodic_table_data_poisoning.svg`
-- `figures/paper_taxonomy_panels.png`
-
-The fungi, fish, seafood dataset folders and pretrained-weight cache are intentionally ignored by git.
+MIT — see [LICENSE](LICENSE).
