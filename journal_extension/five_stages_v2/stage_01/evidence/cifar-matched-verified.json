@@ -1,0 +1,262 @@
+[
+  {
+    "drive_run_folder_id": "17wJesai1TkRMXcfFhhEy5KCwIgKK3E8a",
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "vgg16",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 154,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "cifar32_adapted_vgg16",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "899cf63cba1f3e66c2d6",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-27T21:37:51Z",
+      "end_utc": "2026-11-27T21:39:37Z",
+      "correct": 3165,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.9595635960261026,
+          "train_seconds": 28.28219861499997
+        },
+        {
+          "epoch": 2,
+          "training_loss": 1.4236385902404785,
+          "train_seconds": 27.541896033999933
+        },
+        {
+          "epoch": 3,
+          "training_loss": 1.105969896168179,
+          "train_seconds": 29.27184299099997
+        }
+      ]
+    },
+    "prediction_audit": {
+      "correct": 3165,
+      "total": 5000,
+      "macro_f1": 0.6348308216353441,
+      "distinct_predicted_classes": 10,
+      "predictions_sha256": "0e8964559245a900e9dfe5ff4c2ae51ca3b5f1bcaa33b8978bbddc7944ab1b97"
+    },
+    "observed_hashes": {
+      "config.json": "58c4622994efb555dae00be885b2926a7e8d8ab2bcf1e23923a7efa83015e4c1",
+      "result.json": "d7f6905584076f885d59ea7b8d9dce8d6d0990a019f7ceec567b1baa5ccb53de",
+      "predictions.csv": "0e8964559245a900e9dfe5ff4c2ae51ca3b5f1bcaa33b8978bbddc7944ab1b97",
+      "split.json": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47"
+    },
+    "drive_file_ids": {
+      "config.json": "1bDJwqeLdMUqqGJQJNGAyJDTNtneMqgTA",
+      "result.json": "1Dd3L7-xoZwILV29YUXrp4RGA_PVhC224",
+      "predictions.csv": "1s75mCVoVweAIvn1-IiRMP9h9RUsS2u8i",
+      "split.json": "1uppxzsvQrgYXV66ztDsLaoJXMnizii3P"
+    },
+    "checkpoint_sha256_from_progress_log": "7c89a7bd1f5d7e1a07d4f8a690ef8d1f17c3496e6b3240cc5a0f419205d97a5b"
+  },
+  {
+    "drive_run_folder_id": "1alVVqO6WlflF3aALSDwRQRyfYKA57FaW",
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "vgg16",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 153,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "cifar32_adapted_vgg16",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "798c8b8d1d2d392cd027",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-27T21:35:56Z",
+      "end_utc": "2026-11-27T21:37:41Z",
+      "correct": 3295,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 2.0100517935646907,
+          "train_seconds": 27.379215353000006
+        },
+        {
+          "epoch": 2,
+          "training_loss": 1.463542931154039,
+          "train_seconds": 27.555160623999996
+        },
+        {
+          "epoch": 3,
+          "training_loss": 1.1041755411995782,
+          "train_seconds": 28.979813359999923
+        }
+      ]
+    },
+    "prediction_audit": {
+      "correct": 3295,
+      "total": 5000,
+      "macro_f1": 0.6538692744223569,
+      "distinct_predicted_classes": 10,
+      "predictions_sha256": "b401c772a077a19f29677bf665faaebcb013e55465b517ff366380982a5deedc"
+    },
+    "observed_hashes": {
+      "config.json": "944221e974c3a51471144abacac30110d27c031914f98100b1a30a4029b3c8f1",
+      "result.json": "d761c0538e5d7c0c1da3fd7ae68f2ceaf33f7617e36e767510d7d15d98967f8f",
+      "predictions.csv": "b401c772a077a19f29677bf665faaebcb013e55465b517ff366380982a5deedc",
+      "split.json": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47"
+    },
+    "drive_file_ids": {
+      "config.json": "1tKLQmLTs-vipuWIKuMugRXXGYPnvdNID",
+      "result.json": "1OLdmz0w_GzNcOJ4aQxcpR2G9eBJFT-3Q",
+      "predictions.csv": "1yXzxG6_O4eRHv0gwD3u2hn1ju8-wIF1m",
+      "split.json": "1ecFeor0GitQSusgwwLrxKmnw_ryyVuWU"
+    },
+    "checkpoint_sha256_from_progress_log": "6c1cdb4ddb035cb9459fbc6c614a2131a46dfb31872dc0a6b8f17ce49faa2c3d"
+  },
+  {
+    "drive_run_folder_id": "19L3p32g2t8ZwCjs_KcWI5U8ZzoDW43f1",
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "resnet18",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 154,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "torchvision_resnet18",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "6a4b4297c61a60743d58",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-27T21:34:27Z",
+      "end_utc": "2026-11-27T21:35:45Z",
+      "correct": 3453,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.394807815000746,
+          "train_seconds": 20.849654692
+        },
+        {
+          "epoch": 2,
+          "training_loss": 0.9945197317653233,
+          "train_seconds": 19.68118038199998
+        },
+        {
+          "epoch": 3,
+          "training_loss": 0.8114687006844414,
+          "train_seconds": 21.46332350099999
+        }
+      ]
+    },
+    "prediction_audit": {
+      "correct": 3453,
+      "total": 5000,
+      "macro_f1": 0.6867996222452052,
+      "distinct_predicted_classes": 10,
+      "predictions_sha256": "3837e2902f922ee2515ff322fc2a5a94046c9ede068787bf6b6bde18274a255e"
+    },
+    "observed_hashes": {
+      "config.json": "08802b93480e19825d56262f98794693eb990ed9c83c83a1c5390deca6fe020f",
+      "result.json": "9ca44f7e5944e859ef489664815c1f15e392e3fe5f744efacc88e8f99133d657",
+      "predictions.csv": "3837e2902f922ee2515ff322fc2a5a94046c9ede068787bf6b6bde18274a255e",
+      "split.json": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47"
+    },
+    "drive_file_ids": {
+      "config.json": "10YKLwM2WxNvEo5sQASryqq3Rp6Qw6DZ6",
+      "result.json": "1AzM7RzZb5YciFUVN0WF2damfgTj4sK_k",
+      "predictions.csv": "1IKaR9sFiS3XLbVGXmq-Ri7azO5ShEjlq",
+      "split.json": "1-ZlLV34Kem9V7zzilvmOs3g5KJYTq5Bb"
+    },
+    "checkpoint_sha256_from_progress_log": "0f830c37821393e4847106de4f1b6659a9bdb207975af15808163a1cc0e36611"
+  },
+  {
+    "drive_run_folder_id": "1SYwaOQ4yNXJ--5d3GVBVrag_UsDTZcri",
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "resnet18",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 153,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "torchvision_resnet18",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "94cb95d96e2a27d94b29",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-27T21:32:56Z",
+      "end_utc": "2026-11-27T21:34:20Z",
+      "correct": 3553,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.3826622181998358,
+          "train_seconds": 21.610123812999973
+        },
+        {
+          "epoch": 2,
+          "training_loss": 0.9886983024173313,
+          "train_seconds": 21.49288749499999
+        },
+        {
+          "epoch": 3,
+          "training_loss": 0.8106123296207852,
+          "train_seconds": 21.246335920000035
+        }
+      ]
+    },
+    "prediction_audit": {
+      "correct": 3553,
+      "total": 5000,
+      "macro_f1": 0.7065748965300856,
+      "distinct_predicted_classes": 10,
+      "predictions_sha256": "b0a7478a035ddeb09a0f70f70e7269531289e9022261115e7938ffbced7cb531"
+    },
+    "observed_hashes": {
+      "config.json": "3055d92d546f97b2fceb71bbdc265e4348dd538019520bfced8e3bdb4c1d4d95",
+      "result.json": "7717063ecee894e77fd72e7cc5ec15e88423d1e137a959d2dcd868ae04bbae64",
+      "predictions.csv": "b0a7478a035ddeb09a0f70f70e7269531289e9022261115e7938ffbced7cb531",
+      "split.json": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47"
+    },
+    "drive_file_ids": {
+      "config.json": "1UxVysPeXwCWND9GeXnVUp7sgUEL45_1C",
+      "result.json": "1rXfd2KyOaA5S5fVFxgiZog9Ou8NwzSHX",
+      "predictions.csv": "1VMR2-I0YkhhEh3QMMi-5A6GollLyaAoA",
+      "split.json": "17Eaccn2NwkhOXlf2XAm1UGmDx6_Ofcpj"
+    },
+    "checkpoint_sha256_from_progress_log": "b637b3df50a08fa7e423b9c27a76702024c045db56aa0afa07cbc4af2d788fb8"
+  }
+]

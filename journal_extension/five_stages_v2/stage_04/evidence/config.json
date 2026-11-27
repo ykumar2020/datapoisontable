@@ -1,0 +1,40 @@
+{
+  "protocol": "wine-marginal-resampling-v1",
+  "source": "https://archive.ics.uci.edu/dataset/109/wine",
+  "license": "CC BY 4.0",
+  "dataset_sha256": "3a28849ef2366c4b9d4e382b3fa5624a66f693c04d7fdcf43c529bbb0bb338d7",
+  "split_sha256": "dd05537524891684380a1b5ced59d50c06a53e2fd0caf7f3f703aa07e7aa872c",
+  "code_sha256": "fab4e0f4fc24b64f628c92bebd661068ae699552f2cdd855ae804065e3cbed4b",
+  "seeds": [
+    701,
+    702,
+    703,
+    704,
+    705
+  ],
+  "cycles": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train_class_counts": [
+    41,
+    50,
+    33
+  ],
+  "development_class_counts": [
+    18,
+    21,
+    15
+  ],
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "sklearn": "1.6.1",
+    "machine": "x86_64",
+    "device": "CPU"
+  }
+}

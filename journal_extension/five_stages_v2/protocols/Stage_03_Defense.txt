@@ -1,0 +1,13 @@
+STAGE 3 | Lifecycle auditing and defensive remediation
+
+Research question
+Which integrity monitoring checks identify documented quality issues and support useful remediation at an acceptable false-alarm and review cost?
+
+Implement and execute
+Build an ingestion validator for provenance, schema, duplicates, and split overlap. Add baselines for label-consistency and semantic or feature-space outlier review where supported. Freeze alert thresholds on development records with adjudicated, authorized issue evidence. Compare no-remediation, a simple rules baseline and the proposed review procedure. When authorized, apply cleaning to a versioned copy using verified issue records, then train clean evaluation models on paired original and reviewed data splits. Restore original labels only with source evidence. Where labels are unavailable, report alert volume and audited coverage instead of claiming detection accuracy. Analyze archived benchmark defense outcomes separately from newly measured data-quality remediation results.
+
+Evaluation
+Record true/false positives and negatives where ground truth exists, detection precision, recall, false alarms per 1,000 records, review workload, accuracy and macro-F1 change, peak memory, and wall time by dataset size. Use common records, paired seeds and thresholds fixed before evaluation. Measure worst-group impact where support is adequate. Run component ablations with the same review budget and record misses, missing verification and exclusions. Include ingest, training and monitoring responsibilities in a lifecycle diagram.
+
+Acceptance and PDF
+Produce the runnable audit and remediation workflow, thresholds, case-level outcome and review log, verified paired utility results where adjudicated cases exist, and measured cost curves. Produce Stage_03_Defense_Report.pdf with the lifecycle diagram, confusion and recovery tables, ablations, scalability figures, and the boundary between newly measured outcomes and archival benchmark evidence.

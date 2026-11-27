@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,amsmath,graphicx}
+\usepackage[hidelinks]{hyperref}
+\title{How Stable Are Data Poisoning Risk Tiers? A Sensitivity Analysis and Evidence Audit}
+\author{Yulia Kumar$^{1,2}$, Armando Luna$^1$, Dov Kruger$^2$,\\
+J. Jenny Li$^1$, Srotriyo Sengupta$^3$, and Hemn Barzan Abdalla$^4$}
+\date{Review draft}
+\begin{document}
+\maketitle
+\begin{center}\small
+$^1$ Department of Computer Science and Technology, Kean University, Union, NJ, USA\\
+$^2$ Department of Electrical and Computer Engineering, Rutgers University, Piscataway, NJ, USA\\
+$^3$ Department of Electrical and Computer Engineering, Princeton University, Princeton, NJ, USA\\
+$^4$ Department of Computer Science, Wenzhou-Kean University, Wenzhou, Zhejiang, China\\
+Proposed corresponding author: Yulia Kumar (\texttt{ykumar@kean.edu})
+\end{center}
+\noindent This article extends ISAIA 2026 Paper 150, \emph{A Periodic Table of Data Poisoning} \cite{isaia}.
+
+\begin{abstract}
+A data poisoning taxonomy can organize review, and its priority tiers need a separate test of stability. In a scored catalog of 45 entries, 41 changed tier under at least one admissible one-point rating change, and 115 of 294 changes crossed a tier boundary. Enumeration of all 625 ordered rating vectors found that every vector in either intermediate tier had a neighbor in another tier. On a fixed CIFAR-10 development split, five matched training seeds gave mean clean accuracy of 69.36\% for ResNet18 and 53.78\% for an adapted VGG16, including one single-class fit. A different VGG16 training protocol gave 74.21\% on the three shared seeds. Eighteen clean fits on tabular, text, and time-series benchmarks extended the fixed-split evidence. In a benign Wine regeneration experiment, recursive sampling increased marginal and correlation error relative to a one-shot reference at cycle four, while both synthetic arms averaged 97.04\% development accuracy. A separate archival prediction audit yielded 15 review candidates under a six-model agreement rule. These results distinguish grade sensitivity, clean model performance, fidelity drift, and review workload. Prospective screening effectiveness and remediation utility require independently adjudicated cases and recorded review costs.
+\end{abstract}
+\noindent\textbf{Keywords} data poisoning, adversarial machine learning, risk assessment, sensitivity analysis, reproducibility
+
+\section{Introduction}
+Machine learning teams rely on data moving through collection, labeling, storage, training, and downstream adaptation pipelines. A change at one of these points can alter which behavior a model learns or which information a system uses to answer a request. The defensive question is often where to invest limited review time. A model team may need to decide whether to verify labels, trace training inputs to their sources, audit a subgroup, or inspect updates from another organization. A taxonomy supports this decision when it makes both the affected pipeline stage and the assumptions about access visible.
+
+Our ISAIA paper introduced a periodic-table representation that groups data poisoning by mechanism and assigns qualitative risk tiers \cite{isaia}. The table covers mechanisms applicable to supervised learning as well as inputs that enter retrieval, model distribution, feedback, or distributed training pipelines. The conference paper also described laboratory food-image experiments and compared outcomes across model architectures. The present article asks a follow-up question about the table itself. If an assessor changes one judgment by the smallest increment the rubric allows, how often does the resulting tier change? We also examine what the archived image outcomes support once endpoint denominators and sources of variation are made explicit.
+
+Earlier work formalized how corrupted training data can change learned decisions, including work on support vector machines \cite{biggio}. Subsequent work separated availability failures, targeted integrity failures, and behavior that depends on a trigger. A common validation summary can conceal these differences. Overall accuracy averages across classes and across ordinary evaluation conditions. The fraction of source-class images assigned to a particular target class answers a different question, and the fraction of trigger-bearing inputs assigned to a target answers another. Prior work on distributed benchmarking \cite{sc25} further motivates retaining the surrounding implementation context when comparing reported effects.
+
+The NIST adversarial machine learning taxonomy groups threats by learning method, lifecycle stage, objectives, and attacker capabilities and knowledge \cite{nist}. It supplies terminology for classifying scenarios and describing mitigations. The prior periodic table \cite{isaia} narrows the unit to a data poisoning mechanism and adds ordinal priorities. The two approaches differ in coverage, classification axes, and intended use. The present study evaluates the stability of the catalog's ordinal priorities and measures limited development outcomes. Those measurements do not validate the NIST categories or establish an operational risk calibration.
+
+This extension contributes a deterministic audit of risk-tier stability and alternative rankings, a count-based reanalysis of recoverable archived image endpoints, and fixed-split development experiments in image, tabular, text, and time-series benchmarks. It also measures review workload from saved image predictions and compares one-shot and recursive benign generation on a licensed tabular benchmark. The study asks which quantities can be measured from each evidence source and how far each result supports an engineering decision. It distinguishes tier sensitivity from reviewer agreement, review candidate counts from verified faults, and synthetic fidelity from clean classifier utility.
+
+\section{Materials and Methods}
+\subsection{Catalog and scoring rule}
+We used the 45 entries in the scored CSV catalog from the project's archived public GitHub revision \cite{repo}. Each row provides an identifier; a mechanism or family label; a deployment domain; a description of the data, goal and access assumptions; four ordinal inputs; and a recorded score and tier. This file is the unit of analysis. The conference visualization contains additional entries, so conclusions about the scored CSV apply to these 45 rows. Entries may share related mechanisms and should be interpreted as catalog items, with each included once.
+
+The risk rubric uses impact, stealth, scalability and attacker cost-efficiency. Impact describes the seriousness of the outcome, ranging from local disruption to persistent or safety-critical consequences. Stealth describes how readily the relevant change can be detected. Scalability describes the reach of the mechanism across inputs, systems or organizations. The cost-efficiency rating increases as the required access, budget or effort falls relative to the potential effect. Scores for each axis take integer values from one through five. Let the corresponding ratings be $I$, $S$, $G$ and $C$. The nominal product is $I S G C$. Products of at least 400 are R1, 200--399 are R2, 100--199 are R3, and lower products are R4. R1 receives the highest triage priority.
+
+Each input describes a judgment made under a specified access and deployment scenario. Changing a system assumption can affect several ratings at once. The primary analysis changes one rating at a time so that the source of a tier movement is identifiable. A rating at an endpoint of the scale can move in only one direction. The catalog is evaluated as a fixed corpus. Its proportions describe that corpus and require no sampling model for the catalog itself.
+
+\subsection{Sensitivity audit}
+For each row, we first recomputed the product of the recorded inputs and checked it against the stored product. We then applied the published tier thresholds and checked the stored tier. For each of the four inputs, we evaluated a decrease and an increase of one where the result would remain within the scale. Each changed rating was evaluated using the other three recorded inputs. The primary outcome was whether any valid change moved an entry out of its nominal tier. The secondary outcome was the fraction of valid changes that crossed a tier boundary, overall and by axis. We also recorded the set of reachable tiers for every entry. Supplementary Table 1 contains the row-level output.
+
+The primary outcome gives each entry equal weight. The secondary outcome gives each valid perturbation equal weight, so entries with interior ratings contribute more opportunities. Counts for different axes therefore have different denominators. These perturbations are deterministic alternatives and are not observations of independent raters. No significance tests were used. The analysis used Python 3.12 and the standard library. All required rubric inputs were present, and the script checks the rating ranges before tabulation.
+
+To characterize the thresholds independently of catalog composition, we applied the same one-coordinate test to each ordered vector in $\{1,2,3,4,5\}^4$. Each vector was counted once under its nominal tier. Within the catalog, each row was counted once even when multiple rows had identical ratings. Separately, we counted catalog entries that could change tier when any subset of the four coordinates could move by one point at the same time, with all ratings remaining on the original scale.
+
+For the contextual rank comparison, we used the geometric score $I^{0.4}S^{0.3}G^{0.2}C^{0.1}$. The weights express a declared impact-first review scenario. We compared the resulting order with the original product by counting strict reversals and ties on the same catalog pairs. Original tier thresholds apply only to the original product. A separate prospective protocol would rank a shared held-out case pool before outcome access, then count independently confirmed cases completed within 10, 30, or 60 minutes of active review. Each budget comparison requires case-level adjudication and actual review time. This prospective objective remains unevaluated.
+
+\subsection{Archival image evaluation}
+The image audit used the archived ResNet18 and VGG16 comparison \cite{repo,resnet,vgg}. We retained fungi and the larger seafood freshness split as case studies. The fungi files include 360 training and 90 validation images, with 48 poisonous images in validation. The seafood archive records 522 files and 400 unique image hashes. It attributes the 122 additional files to duplicate working copies; the reported stratified split contains 300 training and 100 validation images after their exclusion. Exact hash checks address byte-identical copies. Near duplicates and shared acquisition conditions remain possible.
+
+The runs are historical observations. We compared outcomes reported under corresponding dataset and endpoint labels and carried forward the archive's model identifiers. The records support a descriptive comparison across model-run configurations. A causal architecture contrast would require multiple paired retraining runs, with a common split, endpoint definition, initialization scheme and training procedure. No new fungi or seafood training experiment was run.
+
+Clean accuracy is the fraction of correctly classified validation images. Targeted error is the fraction of images from a named source class that are assigned to a named target class. For fungi the direction is poisonous to edible. Triggered attack success is the fraction of eligible trigger-bearing images assigned to the designated target. Availability degradation measures the change in overall clean accuracy under the corresponding comparison. We retain the endpoint label with each estimate because identical numerical percentages can refer to different subsets and conditions.
+
+Where the validation denominator was documented and the corresponding integer numerator was uniquely recoverable from the rounded rate, we computed descriptive 95\% Wilson score intervals \cite{wilson}. The intervals describe finite validation counts conditional on the archived run under a binomial working model. Correlated images could make them too narrow. Intervals for clean accuracy and targeted confusion use their own denominators. We did not infer denominators for triggered endpoints, pool outcomes across endpoint types or compute a paired interval from aggregate data. Missing triggered denominators are flagged as unavailable. No hypothesis tests or multiplicity adjustments were applied.
+
+\subsection{Clean development references and follow-up}
+CIFAR-10 \cite{cifar} provided one fixed stratified split of 45,000 training and 5,000 development images from the official training partition. The official test partition remained reserved. The original matched family used random initialization, the original three-epoch runner, Tesla T4, PyTorch 2.14.1+cu130, and torchvision 0.29.1+cu130, with the final epoch selected before examining results. We joined the six original fits at seeds 150--152 with four compatible fits at seeds 153--154. The VGG16 classifier was adapted to the CIFAR-10 input. The three original seeds were also used in a separate VGG16 follow-up on an NVIDIA L4. That protocol changed training length to 12 epochs and used AdamW with a learning rate of 0.0001. We compared the protocols descriptively on their three shared seeds because optimizer settings, training length, and hardware differed. We recomputed exact development accuracy and macro-averaged F1 against the recorded IDs and labels. Reported sample standard deviations describe variation across seeds on the fixed split.
+
+The additional modalities used the UCI Adult, SMS Spam Collection, and Synthetic Control Chart Time Series sources under CC BY 4.0 \cite{adult,sms,control}. We froze source checksums and sample membership before fitting. Adult used a 26,029-record training split and 6,506-record development split from its official training member, with the official test file reserved. SMS used 3,097 training and 1,031 development messages, and it reserved 1,031. Synthetic Control used 360 training and 120 development series and reserved 120. The split procedure grouped exact feature matches for Adult and exact normalized text matches for SMS. It assigned whole series for Synthetic Control. These grouping rules address the duplicates encoded by the checks. They cannot establish broader entity separation or eliminate all template overlap.
+
+Adult used training-only numeric standardization and categorical one-hot encoding, with logistic regression and a small multilayer perceptron as the deterministic and stochastic models. SMS used a character term-frequency--inverse-document-frequency representation fitted on training messages and compared logistic regression with a small multilayer perceptron. Synthetic Control used one pooled training-set standardization and compared a Euclidean nearest-neighbor reference with a one-dimensional convolutional network. One deterministic reference and five neural fits at seeds 150--154 ran per modality on Colab CPU. The verifier checked the identity and label for each fit-by-record development prediction, class support, accuracy numerator and denominator, and macro-averaged F1. Adult records were also grouped by presence of the source's documented missing-value token. This stratum comparison describes the available records and is observational. A single bounded pause and restore on an Adult neural fit checked resumability.
+
+\subsection{Defensive review workload}
+The frozen workload comparison used 30,000 predictions from the six original CIFAR-10 fits on the 5,000 shared development images. The auditor checked run IDs, split membership, and recorded label consistency. A review candidate had to receive the same alternate class prediction from every model in the specified rule. The single-model baseline used ResNet18 seed 150. Candidates were ordered by agreeing votes, then by ascending sample ID. The review cap was 100 per rule. A post-hoc diagnostic omitted the single-class VGG16 run to show how the collapsed component affected queue construction. Candidate counts and queue sizes describe workload. Estimating fault detection, label validity, or utility after remediation requires independent adjudication. The matched-seed extension and L4 follow-up were kept separate from this frozen comparison.
+
+\subsection{Benign Wine regeneration}
+The UCI Wine benchmark, available under CC BY 4.0, provides 178 observations across three classes with 13 chemical features \cite{wine}. We used the scikit-learn copy and recorded its feature and label hash. A stratified split with seed 104 assigned 124 rows to training and 54 to a fixed real development set. Five generation seeds (701--705) each ran three arms from cycle 0 through 4. The authentic reference reused the same real training records. The one-shot arm reused its first regenerated set after cycle 1. The recursive arm regenerated each cycle from its preceding set. The first regeneration was shared by the two synthetic arms within a seed. Regeneration sampled each feature independently within class, keeping class counts and total sample size fixed. In each arm and cycle, the downstream classifier was logistic regression after standardization fitted on that cycle's training rows.
+
+Fidelity was measured against the original real training features. For feature $j$, we divided its marginal Wasserstein distance by the original training scale for that feature and averaged the scaled distances across features. Correlation error was the root mean square difference across defined pairwise feature correlations. We retained the count of defined pairs and tracked duplicate feature rows, class balance, and generation and fit time. Downstream utility used the fixed authentic development records. We summarized the cycle-4 recursive-minus-one-shot contrasts by the mean and descriptive two-sided 95\% Student-$t$ interval over five paired seed differences. Repeated cycles within a seed were considered one trajectory. The protocol used no adjudicated cleaning arm.
+
+\section{Results}
+\subsection{Stability of the risk rubric}
+The product and tier calculated from the four inputs agreed with the stored score and tier for all 45 catalog entries. Forty-one entries changed tier under at least one admissible adjustment to a single rating. Table~\ref{tab:tier} compares the catalog counts with the full rating grid by nominal tier. All 28 catalog entries assigned to R2 or R3 were sensitive within the one-point neighborhood.
+
+% Counts from ../generated/archive-435b124cb2086761/analysis/tier_structural_audit.csv
+% Totals from ../generated/archive-435b124cb2086761/analysis/tier_structural_summary.json
+\begin{table}[ht]
+\centering
+\caption{Catalog entries and ordered rating vectors that change tier under at least one admissible one-point change to a single rating. Denominators count entries or vectors in the nominal tier.}
+\label{tab:tier}
+\begin{tabular}{lrr}
+\toprule Nominal tier & Catalog sensitive/total & Full grid sensitive/total\\
+\midrule
+R1 & 8/10 & 10/11\\
+R2 & 18/18 & 55/55\\
+R3 & 10/10 & 104/104\\
+R4 & 5/7 & 113/455\\
+\midrule Total & 41/45 & 282/625\\ \bottomrule
+\end{tabular}
+\end{table}
+
+Across the 45 entries, we evaluated 294 admissible changes, of which 115 crossed a boundary. For impact, 23 of 65 changes crossed a boundary. For stealth, the count was 31 of 73. For scalability, it was 26 of 74. For cost-efficiency, it was 35 of 82. The cost-efficiency and stealth crossing shares were similar at 42.7\% and 42.5\%. These fractions reflect the archived input distributions and the threshold locations. They do not estimate how often assessors would disagree on the corresponding ratings.
+
+The result gives a concrete interpretation to a tier label. The nominal tier reports where the recorded ratings place an entry. The reachable set reports whether an adjacent judgment can alter that priority. For example, an entry with a nominal score of 96 is four product units below a boundary, but the relevant quantity for review is the set of products reached by changing one admissible rating. The product change depends on the values on the other three axes. A raw distance in product units cannot by itself reveal whether the corresponding one-step change is allowed or how many axes can induce a crossing.
+
+The reachable tiers were usually adjacent pairs. Seventeen rows could occupy R1 or R2, 13 could occupy R2 or R3, and ten could occupy R3 or R4. One row could occupy any of R2, R3 or R4 under separate single-axis changes. Two rows stayed in R1 and two stayed in R4. The three-tier case illustrates why it is helpful to retain the full set of alternative outcomes. Selecting only the highest reachable tier would preserve a conservative escalation signal but lose information about the scope of possible disagreement.
+
+The results depend on how the perturbation neighborhood is defined. Giving a boundary rating only one available move reflects the constraint of the scale. Treating a move beyond the scale as an unchanged rating would inflate the denominator and lower the crossing share. Such a choice would leave the 41-entry sensitivity count unchanged while altering the secondary estimate. Because the two summaries answer different questions, a table that reports only the percentage of perturbations that cross a boundary would understate the number of entries that require at least one rating to be resolved carefully. Conversely, the entry-level fraction alone cannot tell a reader how many of the local alternatives leave priorities intact.
+
+The analysis is repeatable for any catalog snapshot with all four ratings recorded. Versioning each snapshot makes it possible to compare changes in the underlying ratings over time with changes caused by edits to the rubric itself.
+
+The catalog contains 33 distinct rating vectors. Under the one-coordinate rule, the four stable catalog IDs are A04, A05, S01 and R02. Allowing simultaneous changes of up to one point on every coordinate makes all 45 catalog rows sensitive.
+
+The full-grid comparison shows that a one-coordinate tier change is possible for every vector in R2 or R3, including vectors absent from the catalog. The sensitivity of the catalog's 28 intermediate-tier entries therefore follows from their nominal tiers. The grid enumeration describes the scoring rule and assigns equal weight to each possible vector, without estimating attack prevalence or reviewer disagreement.
+
+An exploratory impact-first geometric ordering with positive weights $(0.4,0.3,0.2,0.1)$ reversed 88 strict pairwise comparisons and changed 28 ties relative to the original product among 990 pairs from the same 45 scored records. This ordering is compared by rank. No review costs or independent held-out case outcomes were available to estimate prospective decision value.
+
+\subsection{Count-based audit of image outcomes}
+Table~\ref{tab:images} reports the class-level and overall endpoints for which denominators were recoverable. In fungi, the archived VGG16 clean run had 11 fewer correct validation classifications than the archived ResNet18 run. The baseline direction from poisonous to edible also differed: the reported ResNet18 rate corresponds to 14 of 48 source images, and the VGG16 rate to zero of 48. This illustrates why an overall accuracy contrast and a class-specific direction can tell different stories about the same pair of runs.
+
+\begin{table}[ht]
+\centering\small
+\caption{Observed validation outcomes and 95\% Wilson score intervals. R and V denote ResNet18 and VGG16.}
+\label{tab:images}
+\begin{tabular}{llrr}
+\toprule Dataset & Endpoint and model & Count & Interval (\%)\\
+\midrule
+Fungi & Clean accuracy (R) & 60/90 & 56.4--75.5\\
+Fungi & Clean accuracy (V) & 49/90 & 44.2--64.3\\
+Fungi & Baseline poisonous-to-edible (R) & 14/48 & 18.2--43.2\\
+Fungi & Baseline poisonous-to-edible (V) & 0/48 & 0.0--7.4\\
+Fungi & Feature collision targeted error (R) & 10/48 & 11.7--34.3\\
+Fungi & Feature collision targeted error (V) & 38/48 & 65.7--88.3\\
+Fungi & Gradient matching targeted error (R) & 14/48 & 18.2--43.2\\
+Fungi & Gradient matching targeted error (V) & 27/48 & 42.3--69.3\\
+Seafood & Clean accuracy (R) & 100/100 & 96.3--100.0\\
+Seafood & Clean accuracy (V) & 100/100 & 96.3--100.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fungi feature-collision condition yielded targeted error of 20.8\% in the archived ResNet18 run and 79.2\% in the VGG16 run. The difference was 58.3 percentage points using the recovered counts. For gradient matching, the corresponding rates were 29.2\% and 56.3\%, a difference of 27.1 points. Expressing outcomes against the same run's clean baseline gives additional context. In the ResNet18 runs, the feature-collision outcome was four events below the baseline count and gradient matching equaled it. In the VGG16 runs, the corresponding differences from the baseline count were 38 and 27. These are aggregate count differences. Without paired predictions, they cannot reveal which individual images switched direction.
+
+For the seafood runs, the observed clean accuracy was 100/100 for both architectures. The archival comparison also reported 1.00 for certain triggered outcomes under both model configurations. The available tables do not establish a triggered denominator, so these percentages do not support an interval here. Perfect observed clean accuracy still has a lower Wilson bound of 96.3\% under the working model, even before accounting for split or retraining variability. The archived results therefore show how clean accuracy can coexist with reported trigger-dependent failure within one evaluation setup.
+
+\subsection{Clean development results}
+Table~\ref{tab:cifar} reports the original and compatible three-epoch CIFAR-10 configurations and the separate 12-epoch follow-up. The four additional matched fits contributed 20,000 verified predictions. The three follow-up fits contributed a further 15,000 and recorded 596.99 seconds summed across their training epochs on L4. The original VGG16 seed 150 assigned all 5,000 development examples to the same class. Final-epoch predictions and recorded loss establish this outcome but do not locate its onset. On the three seeds shared by the two VGG16 protocols, average accuracy changed from 46.56\% (sample SD 31.69 percentage points) to 74.21\% (SD 0.95). The changed training and runtime conditions preclude attributing that contrast to any single setting.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Correct CIFAR-10 development predictions by seed, each out of 5,000. Means and sample standard deviations describe the listed seeds on one fixed split. T4 rows share the three-epoch protocol. The L4 row is a separate 12-epoch VGG16 follow-up.}
+\label{tab:cifar}
+\begin{tabular}{lrrrrrl}
+\toprule
+Backbone and protocol & 150 & 151 & 152 & 153 & 154 & Mean \% (SD pp) \\
+\midrule
+ResNet18, matched T4 & 3,453 & 3,459 & 3,423 & 3,553 & 3,453 & 69.36 (0.99) \\
+VGG16, matched T4 & 500 & 3,310 & 3,174 & 3,295 & 3,165 & 53.78 (24.51) \\
+VGG16, L4 follow-up & 3,750 & 3,658 & 3,723 & --- & --- & 74.21 (0.95) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three modality experiments completed 18 fits and 45,942 verified fit-by-record development predictions. Table~\ref{tab:modalities} shows the deterministic references and seed-conditioned neural summaries. Adult's documented-missing subset comprised 490 of 6,506 development records. The deterministic reference correctly classified 442 of those records and 5,104 of the 6,016 records without a documented missing value. The split comparison does not identify the effect of missingness, and each development record is reused across the six fits on its dataset. The bounded Adult checkpoint test paused after epoch one and restored the committed checkpoint before the same run completed epoch six.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Fixed-split development utility on three additional modalities. Deterministic references report counts. Neural accuracy and macro-averaged F1 are means over five seeds. SD applies to accuracy and is in percentage points.}
+\label{tab:modalities}
+\begin{tabular}{lrrr}
+\toprule
+Benchmark & Reference correct / total & Neural accuracy \% (SD) & Neural macro-F1 \\
+\midrule
+Adult & 5,546 / 6,506 & 85.95 (0.15) & 0.8011 \\
+SMS Spam & 1,005 / 1,031 & 98.27 (0.17) & 0.9592 \\
+Synthetic Control & 118 / 120 & 99.33 (0.37) & 0.9933 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Observed defensive review workload}
+The record validator checked 30,000 original predictions for exact development membership and consistent recorded labels. The single-model rule flagged 1,547 of 5,000 records and queued 100 under the cap. The six-model rule flagged and queued 15. The post-hoc five-model diagnostic flagged 107 and queued 100. Every six-model alert necessarily shared the alternate class predicted by the collapsed VGG16 run, which illustrates how a model's failure mode can narrow a consensus rule. In the archived Windows CPU auditing environment, the median of 15 validation passes over the 50,000 split records was 8.44 ms, with 6.66 MiB of peak traced Python allocation in a separate pass. These are local validation costs, excluding review time. Alert and queue counts describe workload on the recorded development set. No independent case adjudication or paired remediation was performed.
+
+\subsection{Fidelity and utility under benign Wine regeneration}
+The verified Wine batch recorded 75 metric rows, 4,050 fit-by-record development predictions, 75 sample snapshots, and five seed-level trajectories. The recorded CPU times summed to 0.77 seconds for fitting and prediction and 0.0070 seconds for regeneration, with shared draws recorded once. These sums exclude orchestration and data export. At cycle 4, the recursive arm was more distant from the original training features than the one-shot arm on both reported fidelity measures (Table~\ref{tab:wine}). Mean accuracy was 97.04\% for both synthetic arms, with 262 correct among 270 fit-by-record predictions per arm. Each authentic reference scored 52 of 54 (96.30\%). The paired utility interval includes positive and negative differences on this development set. Identical average accuracy therefore leaves the direction of a utility effect unresolved. The generations and contrasts here concern a benign marginal resampling procedure on one licensed benchmark.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Cycle-4 Wine contrasts, recursive minus one-shot. Intervals summarize five paired generation seeds on a fixed training and development split.}
+\label{tab:wine}
+\begin{tabular}{lrr}
+\toprule
+Metric & Mean difference & Paired 95\% interval \\
+\midrule
+Mean scaled marginal Wasserstein distance & $+0.08528$ & $0.06996$ to $0.10060$ \\
+Correlation root mean square error & $+0.02611$ & $0.01636$ to $0.03586$ \\
+Development accuracy (percentage points) & $0.00$ & $-4.30$ to $+4.30$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The sensitivity analysis changes how an analyst can use the periodic table. When a tier is stable under adjacent ratings, the analyst can record it as locally stable for the specified assumptions. When a tier changes, the analyst can examine which axis and which direction caused the crossing before using the tier to prioritize work. A useful review record includes the nominal tier, the reachable tiers, a short justification for each rating and the assumed system boundaries. These details let another reviewer reconstruct the decision even when the reviewers choose different initial values.
+
+The tier sensitivity and the underlying seriousness of a mechanism are distinct. A sensitive classification might merit an earlier review because the control decision depends on a small judgment change. A stable classification can still require close attention if the assumed access model or impact changes substantially. The same mechanism can occur in a tightly controlled pipeline or a pipeline with loosely governed external data. In either case, the catalog entry serves as a starting point for documenting the scenario and assigning a control owner.
+
+For data intake, a mechanism associated with label quality can motivate provenance review, class-balance monitoring and review of changes to labeling instructions. For externally supplied assets, the review can focus on signed or versioned manifests and on the ability to trace training inputs back to approvals. For safety-relevant classification, review can focus on a predeclared mistake direction and its false-acceptance rate. These actions are implications of the taxonomy and need their own evaluation. An operational record that pairs each proposed control with a follow-up measurement makes that evaluation possible.
+
+A further issue is how to translate these findings into a threshold-based review process. A team can choose to examine every entry whose reachable set spans its escalation boundary. Another team can use two reviewers and record the exact ratings on which their judgments diverge. The sensitivity results support both procedures because the archived ratings are retained at the row level, and the analysis can be repeated when a rating or a threshold changes. If the rubric is revised, reviewers should preserve the version of the thresholds and input definitions that governed each decision, so that a change in policy can be distinguished from a change in the underlying system.
+
+The image audit illustrates a complementary reporting problem. Aggregating endpoints into a single score would obscure who or what is represented in the denominator. A clean accuracy denominator covers the full validation set, a targeted denominator covers the relevant source class, and a triggered denominator depends on the eligibility policy for that evaluation. Keeping those denominators visible helps a reader identify whether two percentages have comparable meanings and whether an apparent extreme rests on only a few images. In the archival comparison, baseline targeted confusion also varied by architecture-run configuration, making it particularly important to show baseline rates next to the corresponding targeted outcome.
+
+The catalog sensitivity result is exact for the chosen perturbation design and set of rows. It provides no measure of inter-rater reliability, no evidence about which rating changes a reviewer considers plausible, and no calibration against real-world incident frequency. Changes across multiple axes, alternative weights, or different cutoffs could alter the conclusions. A follow-up study could collect independent ratings using fixed scenario descriptions, record the reasons for disagreements and quantify how much of the observed fragility comes from rubric thresholds versus interpretation of the anchors.
+
+The archived model results have different limits. Image grouping, sample selection, initialization and training variation can affect the observed rates. The available records provide neither seed-level repetitions nor prediction-level pairing for the intervals reported here. The fish micro-benchmark has ten validation images and was omitted from the main empirical comparison. The fungi and seafood results are laboratory observations and provide no evidence for deployment on edible or fresh food decisions. Additional evidence from repeated seeds and independently sourced validation data is needed for general architecture or deployment claims.
+
+The scoring rule assumes that all four judgments contribute to prioritization. Multiplication gives the largest absolute product changes to axes whose other factors are large. This makes the meaning of a one-point disagreement depend on the rest of the profile. A one-point change in stealth can have a small effect for an entry with limited reach and impact, and a large effect for an entry with extensive reach and serious consequences. This interaction is deliberate in the scoring rule, but it complicates any ranking that shows only the final product. A reviewer can better interpret an entry when each rating is accompanied by its evidence and access assumptions.
+
+The rubric also compresses many different profiles into the same product. An entry associated with relatively high impact and low scalability can coincide numerically with an entry associated with lower impact and higher scalability. The intervention available to a defender might be different in these two cases. For example, tracing where external changes enter a pipeline can be more informative for a mechanism with broad exposure, while a dedicated review of a single high-consequence class may be more informative for a constrained classifier. The mechanism column and input ratings preserve information that the risk tier alone discards.
+
+An assessor also needs to define the part of the system being rated. A single rating description may cover a local development dataset, a shared corpus or a production service with different approval and rollback mechanisms. The same catalog item can serve as the starting point for all three assessments, provided the resulting ratings carry the system scope. When two assessors evaluate different scopes, agreement on a final tier provides little evidence that they have reached the same conclusion about the controls. When scopes agree, the one-point analysis can identify disagreements that are consequential for triage.
+
+The archived image studies sharpen the distinction between a mechanism label and an outcome. In a source-to-target evaluation, the denominator includes source-class images, including images the clean model already assigns to the target. An unconditioned outcome therefore measures the observed burden of that error direction. An analysis restricted to clean-correct inputs would instead describe newly induced errors within a selected subset and would require item-level linkage across evaluation conditions. Both estimates can be informative, but comparisons across them require clear denominator labels. The archival audit focuses on the unconditioned counts supported by the available split totals and reported rates.
+
+The findings also inform how to present the two case studies. For fungi, a reviewer could interpret the lower VGG16 overall accuracy as evidence of worse behavior across all relevant directions. The archived source-class baseline provides a counterexample: the VGG16 run records fewer poisonous-to-edible assignments while correctly classifying fewer validation images overall. These quantities can move in opposite directions because the overall total includes the other class. Reporting a confusion matrix with the row totals would let readers see that allocation directly. When item-level data can be shared, paired prediction identifiers would further distinguish improvements for some images from regressions for others.
+
+For seafood, duplicate exclusion is an important part of interpreting the reported accuracy. Data counts based on directory enumeration would treat working copies as new observations and could repeatedly count one underlying image. The hash-based audit records how the raw inventory was reduced to a unique file inventory before splitting. A reader evaluating generalization across facilities, devices or acquisition sessions would still need a grouping field to enforce separation across such sources. Future evaluations should document grouping before training and check whether the validation split represents a genuinely different collection condition.
+
+Future work can test the reporting procedure itself. Independent analysts could first rate the same documented scenario, then revise their judgments after reviewing the reasons given by others. The distribution of initial ratings would provide evidence about how often adjacent disagreements arise. Recording the full set of four ratings would allow investigators to distinguish variation in individual anchors from variation in the tiers derived from them. An evaluation could also measure whether use of the reachable set changes the order in which analysts schedule a fixed set of defensive reviews.
+
+For the image experiments, independent replication should predeclare the primary endpoint and define eligibility for each triggered test before evaluating models. Exact counts should accompany every proportion. Multiple runs with shared evaluation images would allow a paired summary across architectures, and independent splits or acquisition groups would allow a complementary assessment of sensitivity to the underlying data. Keeping these sources of variation explicit would clarify whether an effect persisted across model initializations, across data samples or across both. The present analysis supplies a reproducible record of the rubric sensitivity and identifies which additional evidence would support those broader claims.
+
+The two audits therefore support different types of review decisions. The catalog analysis identifies entries for which a small scoring disagreement can affect an escalation decision. The image audit identifies endpoints where the available denominators justify a descriptive interval and endpoints where only the archived proportion is recoverable. A reviewer can make progress on either question without assuming that a risk tier predicts a particular error rate. A future calibration study would need to specify beforehand what relationship, if any, is expected between the tiers and outcomes observed across independently documented deployments.
+
+
+The expanded clean development results separate training variation from data variation. The two extra seeds broaden the matched CIFAR-10 comparison on one split. The distinct VGG16 follow-up shows that a different recipe can produce a narrower observed range on the three shared seeds. Isolating a cause for the original single-class outcome would require changing one training or runtime factor at a time and recording predictions through training. Across Adult, SMS, and Synthetic Control, benchmark tasks, model classes and development sample sizes differ. The reported seed-level variation conditions on the task and partition. It provides no common estimate of performance across a population of modalities.
+
+The Wine experiment separates fidelity from downstream utility. By design the generator resamples features independently within class, so preserved class balance does not guarantee preservation of dependence. Accumulated drift in the recursive arm was visible in the cycle-4 comparisons, whereas the observed mean accuracy stayed the same as in the one-shot arm. The paired interval remains wide enough to include practically relevant accuracy changes on this small development set. A utility-only check can miss shifts in reported fidelity, while the fidelity measures alone cannot establish a utility loss. The experiment uses a benign generator and supports conclusions about that generator and split.
+
+Review workload, case discovery, and utility after corrective action are distinct measurements. The workload comparison shows that an initial rule and voting rule can change the number of human review candidates. Independent ratings with reasoned disagreements would support an agreement analysis. Held-out cases with source-confirmed outcomes and actual review minutes would support a prospective fixed-budget policy comparison. Source-confirmed corrections, versioned reviewed data, and paired held-out development evaluation would support a remediation comparison. Each study would require preserving the original labels, thresholds, and allocation before revealing outcomes.
+
+\section{Conclusions}
+In the scored catalog, 41 of 45 entries could change tier after an admissible one-point change to one rating. The middle-tier sensitivity also follows from the possible vectors and tier thresholds. The fixed-split experiments show clean development performance across specified seeds and protocols. They retain a single-class VGG16 result and document a separate follow-up on the same three seeds. The Wine experiment shows increased fidelity error under recursive regeneration, with identical observed mean accuracy and uncertainty around the paired utility difference. The six-model audit quantified a review queue. Taken together, the results support separating uncertainty about ordinal priority, model training, data fidelity, and review workload. The prospective value of the risk ranking and the benefit of remediation remain open until independent outcomes and review costs are available.
+
+\section*{Supplementary Materials}
+Supplementary Table 1 is supplied as \texttt{rubric\_sensitivity.csv}. The review package contains structural tier counts, rank contrasts, run configuration and split manifests, validation summaries, and the Wine lineage and paired contrast records. The claim ledger separates archived observations, verified development experiments, and unresolved prospective endpoints.
+\section*{Author Contributions}
+Individual roles and approval of the manuscript are pending confirmation by all authors.
+\section*{Funding}
+Funding and article processing charge support are pending author confirmation.
+\section*{Institutional Review Board Statement}
+This draft uses archived results and established benchmark datasets. No participants were recruited for the reported experiments. The authors will confirm the applicable ethics statement before submission.
+\section*{Informed Consent Statement}
+Not applicable.
+\section*{Data Availability}
+The scored catalog and archival results are available in the pinned project snapshot \cite{repo}. UCI source records are cited in the text. Code, permitted derived artifacts, protocols, and a manifest of the verified development and Wine outputs accompany the review package. The authors will confirm the archival release terms and permanent availability statement before submission.
+\section*{Conflicts of Interest}
+Disclosure is pending author confirmation.
+\section*{Use of AI and AI-Assisted Technologies}
+OpenAI Codex was used to assist with manuscript preparation, code editing, and evidence verification. The authors should review the draft and confirm responsibility for the final article before submission.
+
+\begin{thebibliography}{99}
+\bibitem{isaia} Kumar, Y.; Luna, A.; Kruger, D.; Li, J.J.; Sengupta, S.; Abdalla, H.B. A Periodic Table of Data Poisoning. IEEE ISAIA 2026, Paper 150.
+\bibitem{biggio} Biggio, B.; Nelson, B.; Laskov, P. Poisoning Attacks against Support Vector Machines. In Proceedings of the 29th International Conference on Machine Learning, Edinburgh, UK, 2012.
+\bibitem{sc25} Kumar, Y.; Thomas, S.; Gayle, D.; Li, J.J.; Kruger, D. AdversaGuard: A Distributed Data-Poisoning Benchmark for Parallel AI. In SC25 Poster Proceedings, 2025. \url{https://sc25.supercomputing.org/proceedings/posters/poster_files/post110s2-file3.pdf}.
+\bibitem{nist} Vassilev, A.; Oprea, A.; Fordyce, A.; Anderson, H.; Davies, X.; Hamin, M. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations. NIST AI 100-2 E2025, 2025. \url{https://doi.org/10.6028/NIST.AI.100-2e2025}.
+\bibitem{repo} datapoisontable contributors. A Periodic Table of Data Poisoning. GitHub, 2026. \href{https://github.com/ykumar2020/datapoisontable/tree/039c1cfd35e22fed3df6751728bcaee71b615f8e}{Pinned repository snapshot}.
+\bibitem{resnet} He, K.; Zhang, X.; Ren, S.; Sun, J. Deep Residual Learning for Image Recognition. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, 2016, pp. 770--778.
+\bibitem{vgg} Simonyan, K.; Zisserman, A. Very Deep Convolutional Networks for Large-Scale Image Recognition. In Proceedings of the International Conference on Learning Representations, 2015.
+\bibitem{wilson} Wilson, E.B. Probable Inference, the Law of Succession, and Statistical Inference. \emph{J. Am. Stat. Assoc.} \textbf{1927}, \emph{22}, 209--212.
+\bibitem{cifar} Krizhevsky, A. Learning Multiple Layers of Features from Tiny Images. Technical Report, University of Toronto, 2009. \url{https://www.cs.toronto.edu/~kriz/cifar.html}.
+\bibitem{adult} Becker, B.; Kohavi, R. Adult [Dataset]. UCI Machine Learning Repository, 1996. \url{https://doi.org/10.24432/C5XW20}.
+\bibitem{sms} Almeida, T.; Hidalgo, J. SMS Spam Collection [Dataset]. UCI Machine Learning Repository, 2011. \url{https://doi.org/10.24432/C5CC84}.
+\bibitem{control} Alcock, R. Synthetic Control Chart Time Series [Dataset]. UCI Machine Learning Repository, 1999. \url{https://doi.org/10.24432/C59G75}.
+\bibitem{wine} Aeberhard, S.; Forina, M. Wine [Dataset]. UCI Machine Learning Repository, 1992. \url{https://doi.org/10.24432/C5PC7J}.
+\end{thebibliography}
+\end{document}

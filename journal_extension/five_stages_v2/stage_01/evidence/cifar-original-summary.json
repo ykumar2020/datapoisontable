@@ -1,0 +1,266 @@
+[
+  {
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "resnet18",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 151,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "torchvision_resnet18",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "36146959bf6caa021505",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-26T21:51:07Z",
+      "end_utc": "2026-11-26T21:52:29Z",
+      "correct": 3459,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.3943680831273397,
+          "train_seconds": 21.610896310000044
+        },
+        {
+          "epoch": 2,
+          "training_loss": 0.9999953465567695,
+          "train_seconds": 19.812493401999973
+        },
+        {
+          "epoch": 3,
+          "training_loss": 0.8039702338112725,
+          "train_seconds": 20.655588625999997
+        }
+      ]
+    }
+  },
+  {
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "vgg16",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 152,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "cifar32_adapted_vgg16",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "7a40dd3cba6a5771837e",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-26T21:58:01Z",
+      "end_utc": "2026-11-26T21:59:49Z",
+      "correct": 3174,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 2.0592372609032523,
+          "train_seconds": 28.63743389199999
+        },
+        {
+          "epoch": 2,
+          "training_loss": 1.5777635278489854,
+          "train_seconds": 27.850477189999992
+        },
+        {
+          "epoch": 3,
+          "training_loss": 1.1620761902703178,
+          "train_seconds": 29.35482911500003
+        }
+      ]
+    }
+  },
+  {
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "vgg16",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 151,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "cifar32_adapted_vgg16",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "b275d1016e5f5b3c652c",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-26T21:56:02Z",
+      "end_utc": "2026-11-26T21:57:51Z",
+      "correct": 3310,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.9755983903461032,
+          "train_seconds": 29.449855410000055
+        },
+        {
+          "epoch": 2,
+          "training_loss": 1.4143688067542182,
+          "train_seconds": 27.82220656900006
+        },
+        {
+          "epoch": 3,
+          "training_loss": 1.087351439921061,
+          "train_seconds": 29.509316480000052
+        }
+      ]
+    }
+  },
+  {
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "resnet18",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 152,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "torchvision_resnet18",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "bdba6a53127e658b1c73",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-26T21:52:37Z",
+      "end_utc": "2026-11-26T21:53:57Z",
+      "correct": 3423,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.3895360670725505,
+          "train_seconds": 20.559849250000013
+        },
+        {
+          "epoch": 2,
+          "training_loss": 0.9932821044921875,
+          "train_seconds": 19.562480357000027
+        },
+        {
+          "epoch": 3,
+          "training_loss": 0.8103404077317979,
+          "train_seconds": 21.008012635
+        }
+      ]
+    }
+  },
+  {
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "vgg16",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 150,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "cifar32_adapted_vgg16",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "e540abd6fe9f9459b8c5",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-26T21:54:06Z",
+      "end_utc": "2026-11-26T21:55:54Z",
+      "correct": 500,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 2.306553654607137,
+          "train_seconds": 29.200393451000025
+        },
+        {
+          "epoch": 2,
+          "training_loss": 2.302746160507202,
+          "train_seconds": 27.332942370999945
+        },
+        {
+          "epoch": 3,
+          "training_loss": 2.302716097301907,
+          "train_seconds": 28.696888572000034
+        }
+      ]
+    }
+  },
+  {
+    "configuration": {
+      "protocol": "clean-development-v1",
+      "architecture": "resnet18",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 150,
+      "epochs": 3,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "Tesla T4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "5a541c1f0237f3f2e820f6aa3bfe9055486f5ef88273d087d92ae162b1dee57a",
+      "model_variant": "torchvision_resnet18",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.001, final epoch"
+    },
+    "result": {
+      "run_id": "f3f32c6051b440b0ff1d",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-26T21:49:32Z",
+      "end_utc": "2026-11-26T21:51:00Z",
+      "correct": 3453,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.40660142387814,
+          "train_seconds": 23.819336176999997
+        },
+        {
+          "epoch": 2,
+          "training_loss": 0.9883583072238499,
+          "train_seconds": 20.08814918799999
+        },
+        {
+          "epoch": 3,
+          "training_loss": 0.8151341091473897,
+          "train_seconds": 22.348731269999973
+        }
+      ]
+    }
+  }
+]

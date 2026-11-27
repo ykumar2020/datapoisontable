@@ -1,0 +1,1 @@
+case_id,rater_id,assessment_timestamp_utc,source_locator,scope,affected_asset,lifecycle_stage,source_project_group,mechanism_or_dataset_group,impact,impact_rationale,stealth,stealth_rationale,scalability,scalability_rationale,cost_efficiency,cost_efficiency_rationale,missing_evidence

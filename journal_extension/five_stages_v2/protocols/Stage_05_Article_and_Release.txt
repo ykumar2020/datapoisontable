@@ -1,0 +1,13 @@
+STAGE 5 | Journal article, benchmark package and reproducibility audit
+
+Research question
+Which claims about taxonomy coverage, score stability, monitoring, and synthetic-data reliability are supported by the executed or archival evidence?
+
+Integrate and implement
+Locate the current full AIEng manuscript and preserve the conference source. Build a section-level claim ledger linking each number to a stage, dataset, run ID and artifact. Include formal notation for score variants, evaluation units, budgeted screening, lifecycle decisions and synthetic-cycle measurements. Add a related-taxonomy comparison using verified primary sources and explicit comparison criteria. Verify current AI Engineering author instructions before applying them. Draft the cover letter and a conference-to-journal novelty matrix. Include measured complexity/scaling and stage ablations. State the strongest supported practical applications with their prerequisites. Preserve appropriate author order and identify author-review items. Prepare source and report artifacts for review without publishing or sending them.
+
+Reproducibility audit
+Create entry points for dataset verification, clean evaluation, audited remediation, synthetic quality and report regeneration. Pin the environment and license information and document access restrictions. Run a clean-room reproduction on a small budget and regenerate paper figures from the final evidence artifacts. Check every reported count, unit, population and cited figure. Check that blocked experiments and preliminary results are correctly labeled. Build the manuscript and all five stage reports, inspect page renders, and verify hyperlinks and the artifact index. Preserve raw or restricted data privately; include exportable metadata and lawful derived artifacts.
+
+Acceptance and PDF
+Deliver a compiled article with source, cover letter draft, contribution matrix, executable benchmark release candidate, dependency lock, evidence ledger, and reproduction receipt. Produce Stage_05_Article_and_Release_Report.pdf with a claim audit, stage-by-stage completion table, page/figure build status, reproducibility outcomes, and unresolved dependencies. The final Drive index must link all five completed or explicitly provisional evidence reports. Never mark the full extension complete if required work remains blocked.

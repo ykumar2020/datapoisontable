@@ -1,0 +1,50 @@
+{
+  "version": "five-stages-v2-review",
+  "date": "2026-11-27",
+  "journal_submission_ready": false,
+  "colab_training_active": false,
+  "stages": {
+    "01": {
+      "status": "verified_development_evidence",
+      "completed_fits": 31,
+      "new_matched_t4_fits": 4,
+      "l4_vgg16_followup_fits": 3,
+      "cpu_modality_fits": 18,
+      "prediction_records": 110942,
+      "adult_checkpoint_restore": "verified",
+      "optional_fungi": "original labels, split IDs, grouping and metric provenance required"
+    },
+    "02": {
+      "status": "archival_analysis_complete_human_evaluation_pending",
+      "catalog_sensitive": 41,
+      "catalog_rows": 45,
+      "tier_changing_moves": 115,
+      "admissible_moves": 294,
+      "independent_ratings": 0,
+      "eligible_timed_cases": 0,
+      "waiting_for": ["independently completed ratings", "held-out documented cases and actual active-review time"]
+    },
+    "03": {
+      "status": "screening_audit_complete_adjudication_pending",
+      "archival_prediction_rows": 30000,
+      "single_model_alerts": 1547,
+      "single_model_queued": 100,
+      "six_model_queued": 15,
+      "independently_adjudicated_cases": 0,
+      "waiting_for": ["adjudication of flagged and unflagged cases", "source-supported corrections and paired Colab predictions"]
+    },
+    "04": {
+      "status": "verified_development_evidence",
+      "colab_run_id": "e632d1fd4f494135",
+      "planned_metric_cells": 75,
+      "verified_metric_cells": 75,
+      "prediction_rows": 4050,
+      "full_drive_manifest_payloads_verified": 84,
+      "optional_cleaning": "documented issue labels required"
+    },
+    "05": {
+      "status": "integrated_review_draft",
+      "waiting_for": ["human evidence above", "author roles, approvals and declarations", "conference reuse rights and final bibliographic confirmation"]
+    }
+  }
+}

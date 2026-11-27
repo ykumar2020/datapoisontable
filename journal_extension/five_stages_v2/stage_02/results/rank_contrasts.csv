@@ -1,0 +1,8 @@
+policy_vs_product,unordered_pairs,strict_reversal,created_tie,removed_tie,retained_tie,strict_agreement
+impact_only,990,92,395,11,28,464
+equal_additive,990,4,66,0,39,881
+context_geometric,990,88,4,24,15,859
+deterministic_reference,990,598,0,39,0,353
+random_reference,990,477,0,39,0,474
+low_end_spread_product,990,2,0,0,39,949
+high_end_spread_product,990,68,13,0,39,870

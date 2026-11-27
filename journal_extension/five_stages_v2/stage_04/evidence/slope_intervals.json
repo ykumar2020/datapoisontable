@@ -1,0 +1,15 @@
+{
+  "conditioning": "one fixed dataset and development split; five trajectories",
+  "intervals": {
+    "accuracy_slope": {
+      "mean": 0.0014814814814815861,
+      "lower_95": -0.013366874011300645,
+      "upper_95": 0.01632983697426382
+    },
+    "wasserstein_slope": {
+      "mean": 0.028716776867467663,
+      "lower_95": 0.024318166100121073,
+      "upper_95": 0.03311538763481425
+    }
+  }
+}

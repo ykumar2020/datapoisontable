@@ -1,0 +1,16 @@
+STAGE 1 | Cross-modality validation and clean references
+
+Research question
+How stable are clean model utility and observed data-quality effects across image, tabular, text and time-series benchmarks under consistent split and evaluation practices?
+
+Reconcile existing evidence
+Recover the six completed CIFAR-10 development fits from the linked Drive summary. Verify three ResNet18 counts (3453, 3459, 3423) and three VGG16 counts (500, 3310, 3174), each out of 5000, against saved predictions. Verify common 45,000/5,000 membership, checkpoint selection, three epochs, seed IDs 150–152, and reserved test data. Hash the evidence and preserve the seed-150 VGG16 single-class outcome. Inspect loss trajectories, class histograms, gradients if logged, label mapping and run configuration. If individual epoch predictions are missing, mark the onset undetermined. Any diagnostic rerun has a new ID; retain original observations.
+
+Implement and execute
+Choose one licensed benchmark per modality and document alternatives. Candidate datasets are CIFAR-10, Adult, AG News and a UCR univariate archive dataset with usable provenance. Freeze exact versions, license, split rules, sample IDs and deduplication before training. Fit preprocessing only on training data. Keep chronological or group partitions where relevant and prevent overlap of windows or entities. Use a simple reference and a suitable neural model per new modality; use A100 when justified by measured runtime. Run five predeclared seeds per primary stochastic setting and reuse existing runs only when configuration and split match. If extending the two CIFAR configurations to five seeds, retain 150–152 and predeclare two additional seeds; any revised setting is a distinct arm. For the reported 54% fungi result, validate source labels, split membership, grouped duplicates and metric definition before reinstating it or rerunning it. If inputs are unavailable, continue the four-modality work and record the missing prerequisites.
+
+Analysis
+Report per-seed development accuracy, macro-F1, classwise support, confusion matrices and runtime. Report the mean and sample standard deviation across seeds and pair differences only across matching runs. Explain what the uncertainty interval conditions on. Distinguish training-seed variation from variation across datasets. Any significance tests need a predeclared contrast, assumption checks and multiplicity handling. Preserve all collapses and numerical failures. Use naturally documented quality strata or verified historical outcomes for integrity comparisons; give their provenance and limitations.
+
+Acceptance and PDF
+Run one eligible benchmark per modality with manifests, predictions, and five seeds per primary stochastic configuration, or record the precise incomplete cells. Recompute all results independently. Produce Stage_01_Cross_Modality_Report.pdf with the run matrix, learning curves, VGG16 diagnostic, split diagram, paired estimates where valid, and fungi evidence status.

@@ -1,0 +1,34 @@
+{
+  "protocol": "aieng-stage02-archival-v1",
+  "locked_date": "2026-11-27",
+  "lock_scope": "Descriptive archival comparison. Future policy rules specified here are unevaluated.",
+  "catalog_sha256": "06e77154eeb1681d34bfc3457055250237253c85a9786e4b1ad464776ff05fe4",
+  "factors_in_order": ["impact", "stealth", "scalability", "cost_efficiency"],
+  "factor_levels": [1, 2, 3, 4, 5],
+  "original_tier_boundaries": [400, 200, 100],
+  "score_direction": "Higher means earlier review.",
+  "policies": {
+    "product": "Multiply the four original ratings. This is the only policy to which original tier boundaries are applied.",
+    "impact_only": "Rank by impact on the same ordinal scale.",
+    "equal_additive": "Rank by the sum of the four ratings. Equal normalization from 1–5 to 0–1 gives the same order.",
+    "context_geometric": "Rank by the weighted geometric mean on a common 1–5 scale. Use the exact integer comparison key with exponents 4, 3, 2, 1, respectively. The weighted geometric mean is the tenth root of this key. Evaluate by rank only.",
+    "deterministic_reference": "Order by stable case ID ascending, with no factor scores.",
+    "random_reference": "Order by ascending SHA-256 of the seed and case ID separated by a colon. Use one locked seed for the archival illustration. For a future independent evaluation, report the median and range over seeds 20261127 through 20261226 inclusive."
+  },
+  "context_geo_weights": [0.4, 0.3, 0.2, 0.1],
+  "context_weight_basis": "Fixed impact-first review scenario for assessing sensitivity. Weights reflect a declared preference, with no outcome-based tuning.",
+  "ordinal_recodings": {
+    "low_end_spread_product": [1, 3, 4, 5, 6],
+    "high_end_spread_product": [1, 2, 3, 4, 8]
+  },
+  "random_seed": 20261127,
+  "ties": "Report score ties before ordering. Resolve equal scores by stable ID ascending so all policies have reproducible prefixes. Report creation and removal of ties separately.",
+  "archival_eligibility": "All 45 scored catalog rows with four valid ratings. Incomplete scores are undefined. Do not impute.",
+  "future_eligibility": "A documented integrity case with a stable ID; independently assessed confirmation criterion, all four prospectively assigned ratings, source/project and mechanism/dataset grouping, and auditable active review minutes. Deduplicate cases before assignment. Incomplete rows are excluded from paired comparisons and counted with their reason.",
+  "future_metadata": ["stable case ID", "source/project grouping", "mechanism or dataset grouping", "four prospective ratings"],
+  "future_outcome": "Count unique integrity cases confirmed against a prespecified evidence criterion by a reviewer blinded to the policy. Record active review minutes for each case; preserve source, outcome, and cost together within a group.",
+  "future_budget_minutes": [10, 30, 60],
+  "future_budget_rule": "Policies see identical eligible pools and the same active-review budget. Review in ranked order. If the budget expires during a review, it receives no completion or utility credit; report the consumed partial time.",
+  "future_comparison": "Pair policies within each held-out group and budget. Report the difference in unique verified cases, number of completed reviews and active minutes. Report group-level results and denominators. Consider cluster-level uncertainty only if enough independent groups are available.",
+  "future_holdout": "Before ratings or policy use, reserve non-overlapping source/project groups, checking mechanism and dataset overlap explicitly. Use joined groups wherever overlapping records could transmit outcome information. Exclude any archive listed as already inspected from prospective confirmation."
+}

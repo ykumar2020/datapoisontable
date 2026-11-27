@@ -1,0 +1,5 @@
+tier,catalog_total,catalog_sensitive,full_grid_total,full_grid_sensitive
+R1,10,8,11,10
+R2,18,18,55,55
+R3,10,10,104,104
+R4,7,5,455,113

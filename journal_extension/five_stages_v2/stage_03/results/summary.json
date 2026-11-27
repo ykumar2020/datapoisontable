@@ -1,0 +1,36 @@
+{
+  "recorded_split": {
+    "train_rows": 45000,
+    "development_rows": 5000,
+    "invalid_id_types": 0,
+    "duplicate_train_ids": 0,
+    "duplicate_development_ids": 0,
+    "overlap_ids": 0,
+    "unexpected_ids": 0,
+    "missing_ids": 0
+  },
+  "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+  "run_files_checked": 24,
+  "byte_identical_split_copies": 6,
+  "run_count": 6,
+  "prediction_rows_checked": 30000,
+  "conflicting_recorded_label_ids": 0,
+  "recorded_label_copies_per_development_id": 6,
+  "prediction_validation_wall_ms_one_local_pass": 58.4913,
+  "prediction_validation_peak_traced_python_bytes": 4977388,
+  "archive_pins_verified": 10,
+  "archive_aggregate": {
+    "aggregate_rows": 30,
+    "paired_case_slots": 4900,
+    "missing_case_slots": 1100,
+    "SHA256": "77c21bc6139fc8f6edb7824b3d130176bbf670e09f88a31751c6e83f169c744c"
+  },
+  "review_budget": 100,
+  "adjudicated_cases": 0,
+  "applied_remediation_count": 0,
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows",
+    "machine": "AMD64"
+  }
+}

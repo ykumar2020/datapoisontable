@@ -1,0 +1,16 @@
+STAGE 2 | DangerScore and fixed-budget decision value
+
+Research question
+Does the original four-factor score or a predeclared alternative improve prioritization of documented integrity cases under a fixed review budget?
+
+Reproduce and reconcile
+Pin the 45-row scored catalog and verify the catalog hash from the archival audit. Keep it separate from the 111 taxonomy entries and 51 layout rows. Reproduce 41/45 sensitive rows and 115/294 tier-changing admissible moves. Enumerate 625 vectors to verify 282 sensitive and all middle-tier vectors sensitive under the one-coordinate, one-point rule. Document thresholds, ties and source IDs. Provide a reviewed crosswalk only for defensible joins.
+
+Implement and execute
+Define the original product P and positively weighted geometric alternatives after fixing a common scale. For original-scale tier thresholds, explicitly state whether the alternative is exponent-rescaled to the original score range, or evaluated by rank only. Freeze context weights and allowable metadata before evaluating a held-out case grouping. Compare original, impact-only, equal-weight additive, context-weighted, and deterministic or randomized reference orderings. Record ties, missing ratings, eligibility, cost units, budget scenarios and policy rules. Invite independent ratings only via a separately authorized human process. Provide a rating form and anchors. Analyze agreement only from actual independent ratings, preserve originals, and disclose sample size and adjudication. Continue structural and documented-outcome analysis while ratings are pending.
+
+Analysis and leakage controls
+Group by source, mechanism family or dataset as appropriate. Track which archives were inspected during development. No already inspected outcome should be called a prospective confirmation. Use paired comparisons on shared pools and matched review budgets. Report documented case discovery, utility, rank reversals, changed ties, uncertainty at the case/group level and denominators. If reliable case-level review cost or independent outcomes are unavailable, use a clearly named descriptive budget simulation or leave prospective value unevaluated.
+
+Acceptance and PDF
+Reproduce structural outputs and ranking contrasts with versioned analysis code. Deliver a locked policy specification and held-out result or a documented limitation for each unsupported claim. Produce Stage_02_DangerScore_Report.pdf with tier sensitivity, rank changes, a budget curve where eligible, rating agreement status and an exposure ledger.

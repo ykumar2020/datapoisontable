@@ -1,0 +1,21 @@
+{
+  "protocol": "aieng-stage02-archival-v1",
+  "policy_lock_sha256": "e9f0b1a113a17d1ca186cc2ece5161bfce6a31458c75affda81caea2199b74aa",
+  "catalog_sha256": "06e77154eeb1681d34bfc3457055250237253c85a9786e4b1ad464776ff05fe4",
+  "catalog_rows": 45,
+  "distinct_catalog_vectors": 33,
+  "sensitive_catalog_rows": 41,
+  "admissible_moves": 294,
+  "tier_changing_moves": 115,
+  "stable_ids": [
+    "A04",
+    "A05",
+    "S01",
+    "R02"
+  ],
+  "sensitive_with_simultaneous_changes": 45,
+  "grid_vectors": 625,
+  "sensitive_grid_vectors": 282,
+  "prospective_eligible_cases": 0,
+  "decision_value_status": "unevaluated: no independent outcomes paired with active review cost"
+}

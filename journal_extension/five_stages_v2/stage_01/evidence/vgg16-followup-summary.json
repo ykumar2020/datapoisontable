@@ -1,0 +1,269 @@
+[
+  {
+    "configuration": {
+      "protocol": "clean-vgg16-followup-v1",
+      "architecture": "vgg16",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 150,
+      "epochs": 12,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "NVIDIA L4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "730bfb0d5a6c4f6dba5c2c229e6d81215b6993537da64ac6f9d8fb980338f2b0",
+      "model_variant": "cifar32_adapted_vgg16",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.0001, final epoch"
+    },
+    "result": {
+      "run_id": "945576c70e3b915ecc1b",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-27T20:14:33Z",
+      "end_utc": "2026-11-27T20:19:02Z",
+      "correct": 3750,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.6803983023961384,
+          "train_seconds": 18.67107987099996
+        },
+        {
+          "epoch": 2,
+          "training_loss": 1.256290554385715,
+          "train_seconds": 15.965187851999985
+        },
+        {
+          "epoch": 3,
+          "training_loss": 1.0258289271566603,
+          "train_seconds": 16.428404253000053
+        },
+        {
+          "epoch": 4,
+          "training_loss": 0.8414218689282735,
+          "train_seconds": 15.945937147999985
+        },
+        {
+          "epoch": 5,
+          "training_loss": 0.6968777940008375,
+          "train_seconds": 16.87089976099992
+        },
+        {
+          "epoch": 6,
+          "training_loss": 0.5597730131997003,
+          "train_seconds": 16.049987514000122
+        },
+        {
+          "epoch": 7,
+          "training_loss": 0.4287785647233327,
+          "train_seconds": 17.03607378200013
+        },
+        {
+          "epoch": 8,
+          "training_loss": 0.3128486205948724,
+          "train_seconds": 16.562189322999984
+        },
+        {
+          "epoch": 9,
+          "training_loss": 0.22557743989096748,
+          "train_seconds": 16.93574434900006
+        },
+        {
+          "epoch": 10,
+          "training_loss": 0.14915725465350682,
+          "train_seconds": 16.162070746999916
+        },
+        {
+          "epoch": 11,
+          "training_loss": 0.12069876586066353,
+          "train_seconds": 16.976789975999964
+        },
+        {
+          "epoch": 12,
+          "training_loss": 0.08703107093440161,
+          "train_seconds": 16.173628488000077
+        }
+      ]
+    }
+  },
+  {
+    "configuration": {
+      "protocol": "clean-vgg16-followup-v1",
+      "architecture": "vgg16",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 151,
+      "epochs": 12,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "NVIDIA L4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "730bfb0d5a6c4f6dba5c2c229e6d81215b6993537da64ac6f9d8fb980338f2b0",
+      "model_variant": "cifar32_adapted_vgg16",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.0001, final epoch"
+    },
+    "result": {
+      "run_id": "b24fe635faeaa8f21394",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-27T20:19:15Z",
+      "end_utc": "2026-11-27T20:23:37Z",
+      "correct": 3658,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.682515081384447,
+          "train_seconds": 16.768758587000093
+        },
+        {
+          "epoch": 2,
+          "training_loss": 1.2632404837714302,
+          "train_seconds": 16.2969409599998
+        },
+        {
+          "epoch": 3,
+          "training_loss": 1.0320778623792861,
+          "train_seconds": 17.297744987999977
+        },
+        {
+          "epoch": 4,
+          "training_loss": 0.8576611005995008,
+          "train_seconds": 16.620837374000075
+        },
+        {
+          "epoch": 5,
+          "training_loss": 0.7016639414893256,
+          "train_seconds": 16.863874555999928
+        },
+        {
+          "epoch": 6,
+          "training_loss": 0.5661779488563538,
+          "train_seconds": 16.16004930500003
+        },
+        {
+          "epoch": 7,
+          "training_loss": 0.4430829182518853,
+          "train_seconds": 16.699096202999954
+        },
+        {
+          "epoch": 8,
+          "training_loss": 0.3241683891720242,
+          "train_seconds": 16.226052681000056
+        },
+        {
+          "epoch": 9,
+          "training_loss": 0.2278199584643046,
+          "train_seconds": 16.481250086000045
+        },
+        {
+          "epoch": 10,
+          "training_loss": 0.16287963926527235,
+          "train_seconds": 16.09748808900008
+        },
+        {
+          "epoch": 11,
+          "training_loss": 0.13186319073571098,
+          "train_seconds": 16.83666703200015
+        },
+        {
+          "epoch": 12,
+          "training_loss": 0.09307275474601322,
+          "train_seconds": 16.184811939000156
+        }
+      ]
+    }
+  },
+  {
+    "configuration": {
+      "protocol": "clean-vgg16-followup-v1",
+      "architecture": "vgg16",
+      "initialization": "torchvision default random initialization; no pretrained weights",
+      "training_seed": 152,
+      "epochs": 12,
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "device": "cuda",
+      "hardware": "NVIDIA L4",
+      "split_sha256": "7724453b16db7ea9da8a66b11cdc415204a684f5a8b0f1a351dfb5eb3682fd47",
+      "input_images_sha256": "47af8b02cfcfb6cdf3dbbd1969ad7f1b70f4413f6f80f437b020ee4e5bc8304a",
+      "input_labels_sha256": "2b7cd2f24487317614016b72ffd53071c3062f592f0eb300c18a770d41ae1253",
+      "code_sha256": "730bfb0d5a6c4f6dba5c2c229e6d81215b6993537da64ac6f9d8fb980338f2b0",
+      "model_variant": "cifar32_adapted_vgg16",
+      "settings": "32x32 native, fixed normalization, no augmentation, batch 128, AdamW lr 0.0001, final epoch"
+    },
+    "result": {
+      "run_id": "bf1f4ec97dcb807c6944",
+      "evidence": "new_development_run",
+      "start_utc": "2026-11-27T20:23:46Z",
+      "end_utc": "2026-11-27T20:28:08Z",
+      "correct": 3723,
+      "eligible": 5000,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training_loss": 1.6827711246914334,
+          "train_seconds": 16.803010187999917
+        },
+        {
+          "epoch": 2,
+          "training_loss": 1.2605639829847548,
+          "train_seconds": 16.173129104000054
+        },
+        {
+          "epoch": 3,
+          "training_loss": 1.0316714670393201,
+          "train_seconds": 16.642625323000175
+        },
+        {
+          "epoch": 4,
+          "training_loss": 0.8564363731808132,
+          "train_seconds": 16.079900644999952
+        },
+        {
+          "epoch": 5,
+          "training_loss": 0.698724365679423,
+          "train_seconds": 16.877146238000023
+        },
+        {
+          "epoch": 6,
+          "training_loss": 0.5582049688763089,
+          "train_seconds": 16.233564075000004
+        },
+        {
+          "epoch": 7,
+          "training_loss": 0.43080986524687875,
+          "train_seconds": 16.850823898999806
+        },
+        {
+          "epoch": 8,
+          "training_loss": 0.31390913117726643,
+          "train_seconds": 16.012384012999973
+        },
+        {
+          "epoch": 9,
+          "training_loss": 0.2247709254476759,
+          "train_seconds": 17.081846415999962
+        },
+        {
+          "epoch": 10,
+          "training_loss": 0.17086160761515298,
+          "train_seconds": 16.526997546000075
+        },
+        {
+          "epoch": 11,
+          "training_loss": 0.12370285301473406,
+          "train_seconds": 16.97973806999994
+        },
+        {
+          "epoch": 12,
+          "training_loss": 0.09951413363880582,
+          "train_seconds": 16.42166125299991
+        }
+      ]
+    }
+  }
+]

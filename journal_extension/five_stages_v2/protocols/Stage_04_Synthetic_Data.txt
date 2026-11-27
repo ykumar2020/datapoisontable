@@ -1,0 +1,13 @@
+STAGE 4 | Synthetic-data reliability across generations
+
+Research question
+How do successive benign generation cycles affect fidelity, diversity and predictive utility, and does verification or cleaning mitigate measurable drift?
+
+Implement and execute
+Start with a verified tabular benchmark and a reproducible model or resampling baseline. Freeze a real development evaluation cohort. Compare authentic-only reference, one-shot synthetic reference and recursive benign regeneration through at least four documented cycles, including cycle zero, with five independent trajectories per primary arm. Add a verification-informed cleaning arm when documented issue labels support one. Keep sample counts, generator settings and downstream evaluation fixed across arms. If resources allow, repeat on one additional modality with a suitable fidelity metric. Use existing authorized historical contamination evidence only as a separately labeled archival analysis. Never infer historical causal propagation from clean regeneration alone.
+
+Evaluation
+Measure marginal divergence and correlation error relative to real reference data, diversity or duplicate rates, class balance, downstream utility on the fixed real development set, and generation/train costs. Use feature-scaled distribution metrics, document empty or rare groups and track each generation's lineage. Report paired effects by cycle where trajectories can be paired, slope uncertainty across independent trajectories and per-seed curves. Separate initial generator bias, drift over cycles, and changes following cleaning. Avoid treating cycles within the same trajectory as independent repetitions.
+
+Acceptance and PDF
+Save per-cycle manifests, lineage, metric rows, generator/configuration versions, and trained evaluation outputs. Complete all planned trajectories or mark specific failures and exclusions. Produce Stage_04_Synthetic_Reliability_Report.pdf with lineage diagram, distribution and correlation plots, utility curves, cleaning comparison and detection of degradation or recovery with uncertainty.
