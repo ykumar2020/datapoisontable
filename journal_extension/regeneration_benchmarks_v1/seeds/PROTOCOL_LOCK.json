@@ -1,0 +1,27 @@
+{
+  "protocol": "uci-seeds-marginal-resampling-v1",
+  "study_role": "benign_regeneration_replication",
+  "source": "https://archive.ics.uci.edu/dataset/236/seeds",
+  "doi": "10.24432/C5H30K",
+  "license": "CC BY 4.0",
+  "source_zip_sha256": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323",
+  "source_member_sha256": "1f3f83c0d8485ae9148061389d19628607e3f5660e3d6f40ec9102fb398bb12f",
+  "input_sha256": {
+    "split.json": "5a5c9b7518a4934c227574ae5de9190daeddd86f777f05d95c63834e48494f07",
+    "train_dev.json": "d3140e3158eb36f4bda7ff6433362167330712f14455d269678b04a2385c50d5"
+  },
+  "cohort": {"train": 117, "development": 51, "reserved_test": 42},
+  "class_counts_per_split": {"train": [39, 39, 39], "development": [17, 17, 17], "reserved_test": [14, 14, 14]},
+  "split_policy": "Sort zero-based source record IDs within each label by SHA-256 of aieng-seeds-v1/split-104/<label>/<id>. Assign the first 39 to training, the next 17 to development and the last 14 to the reserve, then sort each role by source ID.",
+  "trajectory_seeds": [701, 702, 703, 704, 705],
+  "arms": ["authentic", "one_shot", "recursive"],
+  "cycles": [0, 1, 2, 3, 4],
+  "generator": "Resample each feature independently within class from the parent sample, with replacement. Preserve class counts and order. All arms share real cycle 0. One-shot and recursive share generation 1. One-shot reuses generation 1, recursive descends from its prior cycle, and authentic always reuses the real training set.",
+  "fidelity": ["mean_scaled_wasserstein", "correlation_rmse", "correlation_pairs", "duplicate_feature_rows", "class_balance_total_variation"],
+  "utility": ["correct", "eligible", "accuracy", "macro_f1"],
+  "model": {"preprocessing": "StandardScaler fit only on the corresponding training cell", "loss": "multinomial cross entropy with L2 on coefficients only, C=1", "solver": "L-BFGS, max 1000 iterations, gradient tolerance 0.0001"},
+  "estimate": "Prespecified cycle 4 recursive minus one-shot contrast, paired within seed, for mean scaled Wasserstein, correlation RMSE, accuracy and macro-F1. Show all five paired values, descriptive mean and two-sided 95% Student t interval with 4 df. These intervals describe seed variation conditional on the dataset, generator, model and fixed dev data.",
+  "expected_cells": 75,
+  "expected_predictions": 3825,
+  "execution_policy": "Use a compatible allocated CUDA device if available. CUDA uses float64 PyTorch objective and gradient under the same SciPy L-BFGS-B optimization with a synthetic equivalence check against the archived sklearn style. CPU uses sklearn lbfgs. Explicitly record actual device and software versions. Leave all pre-existing runtimes and reserved test data alone."
+}

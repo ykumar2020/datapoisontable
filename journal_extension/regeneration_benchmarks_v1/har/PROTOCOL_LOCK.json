@@ -1,0 +1,30 @@
+{
+  "protocol": "har-benign-temporal-regeneration-v1",
+  "source": "https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones",
+  "doi": "10.24432/C54S4K",
+  "original_input_sha256": "89715e5b23cc6c68fb27246f564182db1e9066ccdaf122fc119ff6416b953349",
+  "original_manifest_sha256": "68eeba90b599c31dec7661b2a0c8e07bfbf6a95ef49687549bbf24f7dab5cabf",
+  "classifier_source_sha256": "5be5d1bd24e3c51d533b1fd814fff0bc3704612e4bfa08d13788720e0faba53c",
+  "seeds": [150, 151, 152, 153, 154],
+  "cycles": [1, 2, 3, 4, 5],
+  "arms": ["one_shot", "recursive", "real_anchor_20"],
+  "split": {"train": 5599, "development": 1753, "reserved": 2947},
+  "generator": {
+    "coefficients": 12,
+    "bins": 128,
+    "channels": 9,
+    "covariance_shrinkage_to_diagonal": 0.1,
+    "covariance_diagonal_ridge": 1e-10,
+    "replacement_fraction": 0.2,
+    "description": "Orthonormal DCT-II along time. For each class, fit one Gaussian to its first 12 coefficients per channel (108-dimensional joint vector). Retain exact within-class counts and generate original-length windows by inverse DCT with zeros in omitted bands. All cycle-1 outputs are identical within seed. Later arms share the class and cycle normal draws. At each later round the one-shot arm fits the real input, the recursive arm fits the preceding synthetic sample, and the anchor arm replaces floor(0.2*n) preceding synthetic rows per class with selected real training rows before fitting. Selection is uniform without replacement and independently drawn for the real and synthetic rows. The cycle size and class counts are invariant."
+  },
+  "utility": {
+    "architecture": "nonlinear",
+    "epochs": 3,
+    "batch_size": 256,
+    "description": "Existing pinned nonlinear HAR temporal CNN. Fit one real reference for each seed and one synthetic-only utility fit for each distinct arm/cycle at that seed. All fits start from the same initialization and use the same optimizer and order seeds. Evaluate only the unchanged real development payload with participant-disjoint training. Report overall accuracy, macro F1, and mean participant accuracy as separate statistics."
+  },
+  "fidelity": "Evaluate every synthetic cohort against the original frozen training cohort. Report class-balanced standardized DCT mean RMSE, log variance absolute difference, and within-class correlation RMSE for all 108 retained coefficients. Full signals also report absolute anchor-coordinate lag-8 correlation difference, pooled body-gyro high-band energy fraction above the retained DCT band, and class-balanced fraction of retained DCT coordinates outside the original per-class 5th/95th percentile envelope. These are diagnostics with distinct units.",
+  "inference": "Five independent complete trajectories are the paired units. Primary cycle-five contrasts are recursive minus one-shot and real-anchor minus recursive, evaluated separately for utility and fidelity. Summarize mean, SD, paired t interval, and two-sided exact sign-flip p for these descriptive conditional contrasts. Expose every cycle, class counts, and prediction receipt. No model selection uses the development outcomes.",
+  "scope": "Benign clean-source lineage comparison. Contains no injected faults, targeted alterations, real correction intervention, or continuous-subject simulation. Loss of high-frequency content follows by construction. The real anchor arm is a provenance intervention on synthetic training inputs, with no claim about cleaning real records."
+}
