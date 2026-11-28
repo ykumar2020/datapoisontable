@@ -1,0 +1,48 @@
+{
+  "study": "uci-bike-sharing-hourly-humidity-unit-control-v1",
+  "scope": "Temporal regression with a simulated benign measurement-schema fault in training and an untouched clean development cohort.",
+  "source": {
+    "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository.",
+    "doi": "10.24432/C5W894",
+    "page": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+    "archive": "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+    "archive_sha256": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401",
+    "hourly_csv_sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "partitions": {
+    "train": {"start": "2011-01-01", "stop_exclusive": "2012-01-01", "rows": 8645, "days": 365, "first_id": 1, "last_id": 8645},
+    "development": {"start": "2012-01-01", "stop_exclusive": "2012-07-01", "rows": 4358, "days": 182, "first_id": 8646, "last_id": 13003},
+    "reserve": {"start": "2012-07-01", "stop_exclusive": "2013-01-01", "rows": 4376, "days": 184, "first_id": 13004, "last_id": 17379}
+  },
+  "header": {"modeling": ["instant", "dteday", "mnth", "hr", "weekday", "holiday", "workingday", "weathersit", "temp", "atemp", "hum", "windspeed", "cnt"], "reserve": ["instant", "dteday"]},
+  "features": "Month and hour each encode a sine and cosine pair; weekday and weather encode fixed complete indicator sets; holiday and workingday are binary; four documented weather measurements are continuous. Excludes record ID, date, year, season, casual and registered from model features. contemporaneous demand estimation with known calendar and weather, without a claim about future weather access.",
+  "seeds": [150, 151, 152, 153, 154],
+  "nominal_selected_train_day_percent": [0, 5, 10, 20],
+  "day_schedule": "Stable ascending SHA-256 of the UTF-8 text bike-day-v1:{seed}:{YYYY-MM-DD}, then ascending date. Select floor(rate*Ndays/100) days from the prefix. Only training days are eligible. Day assignment precedes any labels or prediction, and severities are nested.",
+  "fault": "Source UCI humidity is percent divided by 100. A mixed-schema refresh retains the training day record and mistakenly passes its percentage-integer variant to a fraction column. End-to-end conversion uses integer hundredths. The archived UCI feed itself remains unchanged.",
+  "arms": {
+    "clean": "Canonical humidity fraction reference; one fit per architecture and seed at rate zero.",
+    "unchecked": "Consume the mixed-schema fraction column as received.",
+    "range_median": "Mark values outside [0,1] as missing and fill with the median of remaining training values. No source-version flag is used.",
+    "source_corrected": "Decode rows with the simulated percent-schema flag using the documented divide-by-100 rule. The complete restored feature tensor must be byte-identical to canonical before reusing the clean fit from the same seed and architecture."
+  },
+  "architectures": ["linear", "mlp"],
+  "fit": {
+    "architecture": {"linear": "Linear projection with bias", "mlp": "64 and 32 ReLU hidden units and a linear output"},
+    "epochs": 10,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.0001,
+    "optimizer": "AdamW",
+    "loss": "MSE on counts standardized by training mean and population SD",
+    "transforms": "Population means and SDs of the input design and target are estimated only on each training arm. Near-constant feature scales are set to one. Back-transform predictions to counts and floor at zero. Use final epoch only.",
+    "pairing": "Within seed reuse the initialization seed and the precomputed explicit row permutations across all arms of the same architecture."
+  },
+  "metrics": {
+    "primary": "At 20% selected days, paired MLP MAE contrast range_median minus unchecked on the fixed development cohort.",
+    "secondary": "MAE, RMSE and mean signed error for all cells. Report all severity contrasts versus unchecked and the unchecked minus clean difference, paired SD and descriptive t interval. Exact two-sided sign-flip across five seeds.",
+    "scope": "Five-seed variation is conditional on this fixed chronologically defined development cohort. Simulated source-schema metadata availability, case detection and predictive recovery are different endpoints."
+  }
+}
